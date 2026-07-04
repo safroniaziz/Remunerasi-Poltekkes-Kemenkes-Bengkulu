@@ -44,7 +44,7 @@ class RoleController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Role berhasil ditambahkan',
-                'url'   =>  url('/manajemen_role/'),
+                'url'   =>  url_metronic('manajemen_role/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Role gagal disimpan']);
@@ -87,7 +87,7 @@ class RoleController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Role berhasil diubah',
-                'url'   =>  url('/manajemen_role/'),
+                'url'   =>  url_metronic('manajemen_role/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Role gagal diubah']);
@@ -111,7 +111,7 @@ class RoleController extends Controller
                     'message' => 'Yeay, Role berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('manajemen_role')->with($notification);
+                return redirect_metronic('manajemen_role')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, Role gagal dihapus',
@@ -143,7 +143,7 @@ class RoleController extends Controller
             'message' => 'Yeay, Assign permission ke role berhasil',
             'alert-type' => 'success'
         );
-        return redirect()->route('manajemen_role.detail',[$role->id])->with($notification);
+        return redirect_metronic('manajemen_role.detail',[$role->id])->with($notification);
     }
 
     public function revoke(Role $role, Permission $permission){
@@ -157,6 +157,6 @@ class RoleController extends Controller
             'alert-type' => 'success'
         );
 
-        return redirect()->route('manajemen_role.detail',[$role->id])->with($notification);
+        return redirect_metronic('manajemen_role.detail',[$role->id])->with($notification);
     }
 }

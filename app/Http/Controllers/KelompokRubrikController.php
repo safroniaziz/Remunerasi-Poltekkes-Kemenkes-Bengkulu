@@ -61,7 +61,7 @@ class KelompokRubrikController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Kelompok Rubrik baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_kelompok_rubrik/'),
+                'url'   =>  url_metronic('manajemen_kelompok_rubrik/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Kelompok Rubrik gagal disimpan']);
@@ -113,7 +113,7 @@ class KelompokRubrikController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Kelompok Rubrik berhasil diubah',
-                'url'   =>  url('/manajemen_kelompok_rubrik/'),
+                'url'   =>  url_metronic('manajemen_kelompok_rubrik/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Kelompok Rubrik anda gagal diubah']);
@@ -142,7 +142,7 @@ class KelompokRubrikController extends Controller
                     'message' => 'Yeay, data Kelompok Rubrik berhasil dinonaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('kelompok_rubrik')->with($notification);
+                return redirect_metronic('kelompok_rubrik')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data kelompok rubrik gagal dinonaktifkan',
@@ -174,7 +174,7 @@ class KelompokRubrikController extends Controller
                     'message' => 'Yeay, data Kelompok Rubrik berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('kelompok_rubrik')->with($notification);
+                return redirect_metronic('kelompok_rubrik')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data Kelompok Rubrik gagal diaktifkan',
@@ -203,7 +203,7 @@ class KelompokRubrikController extends Controller
                     'message' => 'Yeay, Kelompok rubrik remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('kelompok_rubrik')->with($notification);
+                return redirect_metronic('kelompok_rubrik')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, kelompok rubrik remunerasi gagal dihapus',

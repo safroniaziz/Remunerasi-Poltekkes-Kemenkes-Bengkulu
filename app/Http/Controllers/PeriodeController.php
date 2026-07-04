@@ -79,7 +79,7 @@ class PeriodeController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, periode remunerasi berhasil ditambahkan',
-                'url'   =>  url('/manajemen_data_periode/'),
+                'url'   =>  url_metronic('manajemen_data_periode/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, periode remunerasi gagal ditambahkan']);
@@ -151,7 +151,7 @@ class PeriodeController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay,periode remunerasi berhasil diubah',
-                'url'   =>  url('/manajemen_data_periode/'),
+                'url'   =>  url_metronic('manajemen_data_periode/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, periode remunerasi gagal diubah']);
@@ -181,7 +181,7 @@ class PeriodeController extends Controller
                     'message' => 'Yeay, periode remunerasi berhasil dinonaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('periode_penilaian')->with($notification);
+                return redirect_metronic('periode_penilaian')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, periode remunerasi gagal dinonaktifkan',
@@ -216,7 +216,7 @@ class PeriodeController extends Controller
                     'message' => 'Yeay, periode remunerasi berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('periode_penilaian')->with($notification);
+                return redirect_metronic('periode_penilaian')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, periode remunerasi gagal diaktifkan',
@@ -246,7 +246,7 @@ class PeriodeController extends Controller
                     'message' => 'Yeay, periode remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('periode_penilaian')->with($notification);
+                return redirect_metronic('periode_penilaian')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, periode remunerasi gagal dihapus',

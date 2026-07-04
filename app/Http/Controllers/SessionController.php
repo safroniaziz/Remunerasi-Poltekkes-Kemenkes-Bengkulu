@@ -28,7 +28,7 @@ class SessionController extends Controller
         $request->session()->forget('nip_dosen');
         $request->session()->forget('jurusan');
 
-        return redirect()->route('cari_dosen');
+        return redirect_metronic('cari_dosen');
     }
 
     public function getDataDosen(Request $request){
@@ -58,7 +58,7 @@ class SessionController extends Controller
                 'message' => 'Ooopps, '.$validasi->errors()->first(),
                 'alert-type' => 'error'
             );
-            return redirect()->route('cari_dosen')->with($error);
+            return redirect_metronic('cari_dosen')->with($error);
         }
 
         $dosen = Pegawai::where('nip',$request->dosen_nip)->first();
@@ -70,6 +70,6 @@ class SessionController extends Controller
             'message' => 'Berhasil, data dosen berhasil ditemukan',
             'alert-type' => 'success'
         );
-        return redirect()->route('cari_dosen')->with($success);
+        return redirect_metronic('cari_dosen')->with($success);
     }
 }

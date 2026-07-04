@@ -66,7 +66,7 @@ class AdministratorController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, administrator remunerasi berhasil ditambahkan',
-                'url'   =>  url('/manajemen_data_administrator/'),
+                'url'   =>  url_metronic('manajemen_data_administrator/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, administrator remunerasi gagal disimpan']);
@@ -108,7 +108,7 @@ class AdministratorController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, administrator remunerasi berhasil diubah',
-                'url'   =>  url('/manajemen_data_administrator/'),
+                'url'   =>  url_metronic('manajemen_data_administrator/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, administrator remunerasi gagal diubah']);
@@ -122,7 +122,7 @@ class AdministratorController extends Controller
                 'message' => 'Yeay, administrator berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('manajemen_data_administrator')->with($notification);
+            return redirect_metronic('manajemen_data_administrator')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, administrator gagal dihapus',
@@ -182,7 +182,7 @@ class AdministratorController extends Controller
         if ($ubahPassword) {
             return response()->json([
                 'text'  =>  'Yeay, Password administrator berhasil diubah',
-                'url'   =>  url('/manajemen_data_administrator/'),
+                'url'   =>  url_metronic('manajemen_data_administrator/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Password administrator gagal diubah']);

@@ -90,7 +90,83 @@ Route::match(['get', 'post'], '/siakad-proxy/{path?}', [SiakadProxyController::c
     ->name('siakad.proxy');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/home', [DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::redirect('/home', '/dashboard', 301);
+    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::view('/admin-preview/metronic', 'backend.preview.metronic')->name('admin.preview.metronic');
+
+    Route::redirect('/metronic', '/v2/dashboard', 301);
+    Route::get('/metronic/{path}', function (string $path = '') {
+        $target = '/v2/' . ltrim($path, '/');
+        $query  = request()->getQueryString();
+
+        return redirect($query ? $target . '?' . $query : $target, 301);
+    })->where('path', '.*');
+
+    Route::prefix('v2')->name('v2.')->middleware('metronic.theme')->group(function () {
+        Route::redirect('/home', '/v2/dashboard', 301);
+        Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+
+        Route::controller(PegawaiController::class)->group(function () {
+            Route::get('/manajemen_data_dosen', 'index')->name('dosen');
+            Route::get('/manajemen_data_dosen/create', 'create')->name('dosen.create');
+            Route::post('/manajemen_data_dosen', 'store')->name('dosen.store');
+            Route::patch('/manajemen_data_dosen/{dosen}/set_active', 'setActive')->name('dosen.set_active');
+            Route::patch('/manajemen_data_dosen/{dosen}/set_nonactive', 'setnonActive')->name('dosen.set_nonactive');
+            Route::get('/manajemen_data_dosen/{pegawai:slug}/edit', 'edit')->name('dosen.edit');
+            Route::patch('/manajemen_data_dosen/{pegawai:slug}/update', 'update')->name('dosen.update');
+            Route::get('/manajemen_data_dosen/generate_siakad', 'generateSiakad')->name('dosen.generateSiakad');
+
+            Route::get('/manajemen_data_dosen/{pegawai:slug}/riwayat_jabatan_fungsional', 'riwayatJabatanFungsional')->name('dosen.riwayat_jabatan_fungsional');
+            Route::patch('/manajemen_data_dosen/riwayat_jabatan_fungsional', 'updateRiwayatJabatanFungsional')->name('dosen.riwayat_jabatan_fungsional.update');
+            Route::post('/manajemen_data_dosen/{pegawai:slug}/riwayat_jabatan_fungsional', 'storeRiwayatJabatanFungsional')->name('dosen.riwayat_jabatan_fungsional.store');
+            Route::patch('/manajemen_data_dosen/{pegawai:slug}/aktifkan_riwayat_jabatan_fungsional/{jabatanFungsional}', 'setActiveRiwayatJabatanFungsional')->name('dosen.riwayat_jabatan_fungsional.set_active');
+            Route::patch('/manajemen_data_dosen/{pegawai:slug}/non_aktifkan_riwayat_jabatan_fungsional/{jabatanFungsional}', 'setNonActiveRiwayatJabatanFungsional')->name('dosen.riwayat_jabatan_fungsional.set_nonactive');
+            Route::delete('/manajemen_data_dosen/{pegawai:slug}/riwayat_jabatan_fungsional/{jabatanFungsional}', 'deleteRiwayatJabatanFungsional')->name('dosen.riwayat_jabatan_fungsional.delete');
+
+            Route::get('/manajemen_data_dosen/{pegawai:slug}/riwayat_pangkat_golongan', 'riwayatPangkatGolongan')->name('dosen.riwayat_pangkat_golongan');
+            Route::patch('/manajemen_data_dosen/riwayat_pangkat_golongan', 'updateRiwayatPangkatGolongan')->name('dosen.riwayat_pangkat_golongan.update');
+            Route::post('/manajemen_data_dosen/{pegawai:slug}/riwayat_pangkat_golongan', 'storeRiwayatPangkatGolongan')->name('dosen.riwayat_pangkat_golongan.store');
+            Route::patch('/manajemen_data_dosen/{pegawai:slug}/riwayat_pangkat_golongan/{pangkatGolongan}', 'setActiveRiwayatPangkatGolongan')->name('dosen.riwayat_pangkat_golongan.set_active');
+            Route::delete('/manajemen_data_dosen/{pegawai:slug}/riwayat_pangkat_golongan/{pangkatGolongan}', 'deleteRiwayatPangkatGolongan')->name('dosen.riwayat_pangkat_golongan.delete');
+
+            Route::get('/manajemen_data_dosen/{pegawai:slug}/riwayat_jabatan_dt', 'riwayatJabatanDt')->name('dosen.riwayat_jabatan_dt');
+            Route::patch('/manajemen_data_dosen/riwayat_jabatan_dt', 'updateRiwayatJabatanDt')->name('dosen.riwayat_jabatan_dt.update');
+            Route::post('/manajemen_data_dosen/{pegawai:slug}/riwayat_jabatan_dt', 'storeRiwayatJabatanDt')->name('dosen.riwayat_jabatan_dt.store');
+            Route::patch('/manajemen_data_dosen/{pegawai:slug}/aktifkan_riwayat_jabatan_dt/{jabatanDt}', 'setActiveRiwayatJabatanDt')->name('dosen.riwayat_jabatan_dt.set_active');
+            Route::patch('/manajemen_data_dosen/{pegawai:slug}/non_aktifkan_riwayat_jabatan_dt/{jabatanDt}', 'setNonActiveRiwayatJabatanDt')->name('dosen.riwayat_jabatan_dt.set_nonactive');
+            Route::delete('/manajemen_data_dosen/{pegawai:slug}/delete_riwayat_jabatan_dt/{jabatanDt}', 'deleteRiwayatJabatanDt')->name('dosen.riwayat_jabatan_dt.delete');
+        });
+
+        Route::any('/{path}', function (\Illuminate\Http\Request $request, $path) {
+            $innerRequest = \Illuminate\Http\Request::create(
+                '/' . ltrim($path, '/'),
+                $request->method(),
+                $request->all(),
+                $request->cookies->all(),
+                $request->files->all(),
+                $request->server->all(),
+                $request->getContent()
+            );
+
+            $innerRequest->setLaravelSession($request->session());
+            $innerRequest->setUserResolver($request->getUserResolver());
+
+            $response = app()->handle($innerRequest);
+
+            if ($response->isRedirection()) {
+                $location = $response->headers->get('Location');
+                $path = parse_url($location, PHP_URL_PATH);
+                $query = parse_url($location, PHP_URL_QUERY);
+
+                if ($path && ! str_starts_with($path, '/v2')) {
+                    $location = url('/v2' . ($path === '/' ? '' : $path));
+                    $response->headers->set('Location', $query ? $location . '?' . $query : $location);
+                }
+            }
+
+            return $response;
+        })->where('path', '.*')->name('fallback');
+    });
 
     Route::controller(SessionController::class)->group(function () {
         Route::get('/cari_dosen', 'cariDosen')->name('cari_dosen');
@@ -243,8 +319,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::controller(RekapDaftarNominatifController::class)->group(function () {
         Route::get('/laporan_keuangan', 'index')->name('laporan_keuangan');
+        Route::get('/laporan_keuangan/cetak', 'cetak')->name('laporan_keuangan.cetak');
         Route::get('/laporan_keuangan/{dosen}/detail', 'pointDetail')->name('laporan_keuangan.detail');
         Route::get('/laporan_keuangan/export_data', 'exportData')->name('laporan_keuangan.exportData');
+        Route::get('/laporan_keuangan/export_pdf', 'exportPdf')->name('laporan_keuangan.exportPdf');
     });
     // End Of Data Master Route
 

@@ -9,6 +9,13 @@
 
 <div class="navbar-custom-menu">
   <ul class="nav navbar-nav">
+    @if (!isset($_SESSION['data']['namatitle']))
+    <li style="background:#0ea5e9;">
+      <a href="{{ route('v2.dashboard') }}" style="color:#fff;">
+        <i class="fa fa-star"></i>&nbsp; Versi Baru
+      </a>
+    </li>
+    @endif
     <li class="dropdown user user-menu">
       <a href="#" class="dropdown-toggle" data-toggle="dropdown" style="text-transform: uppercase">
           <i class="fa fa-user"></i>

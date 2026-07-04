@@ -107,31 +107,26 @@ class RubrikSeeder extends Seeder
         }
 
         $now = now();
-        DB::table('jabatan_ds')->updateOrInsert(
-            ['slug' => 'sample-dosen-seeder'],
-            [
-                'nama_jabatan_ds' => 'Dosen Sample',
-                'grade' => '7b',
-                'harga_point_ds' => 300000,
-                'gaji_blu' => 0,
-                'updated_at' => $now,
-                'created_at' => $now,
-            ]
-        );
-        DB::table('jabatan_dts')->updateOrInsert(
-            ['slug' => 'sample-staf-seeder'],
-            [
-                'nama_jabatan_dt' => 'Staf Sample',
-                'grade' => '7a',
-                'harga_point_dt' => 300000,
-                'gaji_blu' => 0,
-                'updated_at' => $now,
-                'created_at' => $now,
-            ]
-        );
+        $jabatanDs = DB::table('jabatan_ds')->where('nama_jabatan_ds', 'Asisten Ahli (serdos)')->first();
+        $jabatanDt = DB::table('jabatan_dts')->where('nama_jabatan_dt', 'Dosen (JFU)')->first();
 
-        $jabatanDs = DB::table('jabatan_ds')->where('slug', 'sample-dosen-seeder')->first();
-        $jabatanDt = DB::table('jabatan_dts')->where('slug', 'sample-staf-seeder')->first();
+        if (! $jabatanDs || ! $jabatanDt) {
+            throw new \RuntimeException('Master jabatan Asisten Ahli (serdos) atau Dosen (JFU) tidak ditemukan.');
+        }
+
+        DB::table('jabatan_ds')->where('id', $jabatanDs->id)->update([
+            'harga_point_ds' => 300000,
+            'gaji_blu' => 0,
+            'updated_at' => $now,
+        ]);
+        DB::table('jabatan_dts')->where('id', $jabatanDt->id)->update([
+            'harga_point_dt' => 300000,
+            'gaji_blu' => 0,
+            'updated_at' => $now,
+        ]);
+
+        $jabatanDs = DB::table('jabatan_ds')->where('id', $jabatanDs->id)->first();
+        $jabatanDt = DB::table('jabatan_dts')->where('id', $jabatanDt->id)->first();
 
         DB::table('riwayat_jabatan_fungsionals')->whereIn('nip', $sampleNips)->delete();
         DB::table('riwayat_jabatan_dts')->whereIn('nip', $sampleNips)->delete();

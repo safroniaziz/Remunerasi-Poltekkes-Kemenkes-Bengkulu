@@ -27,7 +27,7 @@ class FortifyServiceProvider extends ServiceProvider
                 if (Auth::user()->hasRole('administrator') || Auth::user()->hasRole('pimpinan')) {
                     return $request->wantsJson()
                     ? response()->json(['two_factor' => false])
-                    : redirect()->intended(config('fortify.home') ?? '/home');
+                    : redirect()->intended(config('fortify.home') ?? '/dashboard');
                 }
 
                 if (Auth::user()->hasRole('operator') || Auth::user()->hasRole('verifikator')) {

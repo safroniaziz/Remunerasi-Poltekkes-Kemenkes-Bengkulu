@@ -2,10 +2,12 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import AOS from 'aos';
+import Swal from 'sweetalert2';
 import 'aos/dist/aos.css';
 
 // Expose AOS so Blade inline scripts & legacy files can use it safely.
 window.AOS = AOS;
+window.Swal = Swal;
 
 // Alpine `x-data="{ switcher: translationSwitcher() }"` is used on several
 // public pages. Define it here (bundled) so it is always available before

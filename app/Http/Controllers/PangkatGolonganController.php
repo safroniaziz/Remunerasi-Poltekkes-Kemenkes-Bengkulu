@@ -83,7 +83,7 @@ class PangkatGolonganController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Pangkat Golongan baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_pangkat_golongan/'),
+                'url'   =>  url_metronic('manajemen_pangkat_golongan/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Pangkat Golongan gagal disimpan']);
@@ -148,7 +148,7 @@ class PangkatGolonganController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Pangkat Golongan berhasil diubah',
-                'url'   =>  url('/manajemen_pangkat_golongan/'),
+                'url'   =>  url_metronic('manajemen_pangkat_golongan/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Pangkat Golongan anda gagal diubah']);
@@ -175,7 +175,7 @@ class PangkatGolonganController extends Controller
                         'message' => 'Yeay, data Pangkat Golongan berhasil dinonaktifkan',
                         'alert-type' => 'success'
                     );
-                    return redirect()->route('pangkat_golongan')->with($notification);
+                    return redirect_metronic('pangkat_golongan')->with($notification);
                 }else {
                     $notification = array(
                         'message' => 'Ooopps, data Pangkat Golongan gagal dinonaktifkan',
@@ -207,7 +207,7 @@ class PangkatGolonganController extends Controller
                     'message' => 'Yeay, data Pangkat Golongan berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('pangkat_golongan')->with($notification);
+                return redirect_metronic('pangkat_golongan')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data Pangkat Golongan gagal diaktifkan',
@@ -238,7 +238,7 @@ class PangkatGolonganController extends Controller
                     'message' => 'Yeay, Pangkat Golongan remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('pangkat_golongan')->with($notification);
+                return redirect_metronic('pangkat_golongan')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, Pangkat Golongan remunerasi gagal dihapus',

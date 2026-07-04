@@ -77,7 +77,7 @@ class VerifikatorController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Verifikator remunerasi berhasil ditambahkan',
-                'url'   =>  url('/manajemen_data_verifikator/'),
+                'url'   =>  url_metronic('manajemen_data_verifikator/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Verifikator remunerasi gagal disimpan']);
@@ -134,7 +134,7 @@ class VerifikatorController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Verifikator remunerasi berhasil diubah',
-                'url'   =>  url('/manajemen_data_verifikator/'),
+                'url'   =>  url_metronic('manajemen_data_verifikator/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Verifikator remunerasi gagal diubah']);
@@ -148,7 +148,7 @@ class VerifikatorController extends Controller
                 'message' => 'Yeay, Verifikator berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('manajemen_data_verifikator')->with($notification);
+            return redirect_metronic('manajemen_data_verifikator')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, Verifikator gagal dihapus',
@@ -233,7 +233,7 @@ class VerifikatorController extends Controller
             if ($ubahPassword) {
                 return response()->json([
                     'text'  =>  'Yeay, Password verifikator berhasil diubah',
-                    'url'   =>  url('/manajemen_data_verifikator/'),
+                    'url'   =>  url_metronic('manajemen_data_verifikator/'),
                 ]);
             }else {
                 return response()->json(['text' =>  'Oopps, Password verifikator gagal diubah']);

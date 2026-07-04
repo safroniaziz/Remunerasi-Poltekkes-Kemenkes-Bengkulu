@@ -65,7 +65,7 @@ class JabatanFungsionalController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Jabatan fungsional baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_jabatan_fungsional/'),
+                'url'   =>  url_metronic('manajemen_jabatan_fungsional/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Jabatan fungsional gagal disimpan']);
@@ -111,7 +111,7 @@ class JabatanFungsionalController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, jabatan fungsional berhasil diubah',
-                'url'   =>  url('/manajemen_jabatan_fungsional/'),
+                'url'   =>  url_metronic('manajemen_jabatan_fungsional/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, jabatan fungsional anda gagal diubah']);
@@ -126,7 +126,7 @@ class JabatanFungsionalController extends Controller
                 'message' => 'Yeay, data jabatan fungsional berhasil dinonaktifkan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('jabatan_fungsional')->with($notification);
+            return redirect_metronic('jabatan_fungsional')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, data jabatan Fungsional gagal dinonaktifkan',
@@ -145,7 +145,7 @@ class JabatanFungsionalController extends Controller
                 'message' => 'Yeay, data jabatan Fungsional berhasil diaktifkan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('jabatan_fungsional')->with($notification);
+            return redirect_metronic('jabatan_fungsional')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, data jabatan Fungsional gagal diaktifkan',
@@ -165,7 +165,7 @@ class JabatanFungsionalController extends Controller
                 'message' => 'Yeay, jabatan fungsional remunerasi berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('jabatan_fungsional')->with($notification);
+            return redirect_metronic('jabatan_fungsional')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, jabatan fungsional remunerasi gagal dihapus',

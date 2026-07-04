@@ -35,11 +35,13 @@ class JabatanDtController extends Controller
             abort(403);
         }
         $rules = [
-            'nama_jabatan_dt'       =>  'required',
-            'grade'                 =>  'required',
-            'harga_point_dt'        =>  'required|numeric',
-            'gaji_blu'              =>  'required|numeric',
-            'pir'                   =>  'required|numeric',
+            'nama_jabatan_dt'         =>  'required',
+            'grade'                   =>  'required',
+            'harga_point_dt'          =>  'required|numeric',
+            'gaji_blu'                =>  'required|numeric',
+            'pir'                     =>  'required|numeric',
+            'maksimum_kelebihan_poin' =>  'nullable|numeric',
+            'job_value'               =>  'nullable|numeric',
         ];
         $text = [
             'nama_jabatan_dt.required'          => 'nama jabatan dt harus diisi',
@@ -50,6 +52,8 @@ class JabatanDtController extends Controller
             'gaji_blu.numeric'                  => 'gaji blu harus berupa angka',
             'pir.required'                      => 'pir harus diisi',
             'pir.numeric'                       => 'pir harus berupa angka',
+            'maksimum_kelebihan_poin.numeric'   => 'maksimum kelebihan poin harus berupa angka',
+            'job_value.numeric'                 => 'job value harus berupa angka',
         ];
 
         $validasi = Validator::make($request->all(), $rules, $text);
@@ -58,12 +62,14 @@ class JabatanDtController extends Controller
         }
 
         $simpan = JabatanDt::create([
-            'nama_jabatan_dt'       =>  $request->nama_jabatan_dt,
-            'slug'                  =>  Str::slug($request->nama_jabatan_dt),
-            'grade'                 =>  $request->grade,
-            'harga_point_dt'        =>  $request->harga_point_dt,
-            'gaji_blu'              =>  $request->gaji_blu,
-            'pir'                   =>  $request->pir,
+            'nama_jabatan_dt'         =>  $request->nama_jabatan_dt,
+            'slug'                    =>  Str::slug($request->nama_jabatan_dt),
+            'grade'                   =>  $request->grade,
+            'harga_point_dt'          =>  $request->harga_point_dt,
+            'gaji_blu'                =>  $request->gaji_blu,
+            'pir'                     =>  $request->pir,
+            'maksimum_kelebihan_poin' =>  $request->maksimum_kelebihan_poin,
+            'job_value'               =>  $request->job_value,
         ]);
         activity()
         ->causedBy(auth()->user()->id)
@@ -76,7 +82,7 @@ class JabatanDtController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Jabatan DT baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_jabatan_dt/'),
+                'url'   =>  url_metronic('manajemen_jabatan_dt/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Jabatan DT gagal disimpan']);
@@ -96,11 +102,13 @@ class JabatanDtController extends Controller
             abort(403);
         }
         $rules = [
-            'nama_jabatan_dt'       =>  'required',
-            'grade'                 =>  'required',
-            'harga_point_dt'        =>  'required|numeric',
-            'gaji_blu'              =>  'required|numeric',
-            'pir'                   =>  'required|numeric',
+            'nama_jabatan_dt'         =>  'required',
+            'grade'                   =>  'required',
+            'harga_point_dt'          =>  'required|numeric',
+            'gaji_blu'                =>  'required|numeric',
+            'pir'                     =>  'required|numeric',
+            'maksimum_kelebihan_poin' =>  'nullable|numeric',
+            'job_value'               =>  'nullable|numeric',
         ];
         $text = [
             'nama_jabatan_dt.required'          => 'nama jabatan dt harus diisi',
@@ -111,6 +119,8 @@ class JabatanDtController extends Controller
             'gaji_blu.numeric'                  => 'gaji blu harus berupa angka',
             'pir.required'                      => 'pir harus diisi',
             'pir.numeric'                       => 'pir harus berupa angka',
+            'maksimum_kelebihan_poin.numeric'   => 'maksimum kelebihan poin harus berupa angka',
+            'job_value.numeric'                 => 'job value harus berupa angka',
         ];
 
         $validasi = Validator::make($request->all(), $rules, $text);
@@ -121,12 +131,14 @@ class JabatanDtController extends Controller
         $oldData = $jabatandt->toArray();
 
         $update = $jabatandt->update([
-            'nama_jabatan_dt'       =>  $request->nama_jabatan_dt,
-            'slug'                  =>  Str::slug($request->nama_jabatan_dt),
-            'grade'                 =>  $request->grade,
-            'harga_point_dt'        =>  $request->harga_point_dt,
-            'gaji_blu'              =>  $request->gaji_blu,
-            'pir'                   =>  $request->pir,
+            'nama_jabatan_dt'         =>  $request->nama_jabatan_dt,
+            'slug'                    =>  Str::slug($request->nama_jabatan_dt),
+            'grade'                   =>  $request->grade,
+            'harga_point_dt'          =>  $request->harga_point_dt,
+            'gaji_blu'                =>  $request->gaji_blu,
+            'pir'                     =>  $request->pir,
+            'maksimum_kelebihan_poin' =>  $request->maksimum_kelebihan_poin,
+            'job_value'               =>  $request->job_value,
         ]);
 
         $newData = $jabatandt->toArray();
@@ -143,7 +155,7 @@ class JabatanDtController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, jabatan dt berhasil diubah',
-                'url'   =>  url('/manajemen_jabatan_dt/'),
+                'url'   =>  url_metronic('manajemen_jabatan_dt/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, jabatan dt anda gagal diubah']);
@@ -167,7 +179,16 @@ class JabatanDtController extends Controller
             return response()->json(['error' => 0, 'text' => $validasi->errors()->first()], 422);
         }
 
-        JabatanDt::query()->update(['pir' => $request->pir]);
+        // Simpan PIR sekaligus hitung ulang Gaji BLU & Harga Point tiap jabatan
+        // berdasarkan PIR x Job Value.
+        foreach (JabatanDt::all() as $jabatan) {
+            $hitung = \App\Services\RemunerasiService::hitungJabatan($request->pir, $jabatan->job_value);
+            $jabatan->update([
+                'pir'            => $request->pir,
+                'gaji_blu'       => $hitung['gaji_blu'],
+                'harga_point_dt' => $hitung['harga_per_poin'],
+            ]);
+        }
 
         activity()
             ->causedBy(auth()->user()->id)
@@ -179,7 +200,7 @@ class JabatanDtController extends Controller
 
         return response()->json([
             'text' => 'Yeay, PIR semua Jabatan DT berhasil diubah',
-            'url' => url('/manajemen_jabatan_dt/'),
+            'url'   =>  url_metronic('manajemen_jabatan_dt/'),
         ]);
     }
 
@@ -203,7 +224,7 @@ class JabatanDtController extends Controller
                     'message' => 'Yeay, jabatan dt remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('jabatan_dt')->with($notification);
+                return redirect_metronic('jabatan_dt')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, jabatan dt remunerasi gagal dihapus',

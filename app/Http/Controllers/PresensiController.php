@@ -73,7 +73,7 @@ class PresensiController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Presensi baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_presensi/'),
+                'url'   =>  url_metronic('manajemen_presensi/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Presensi gagal disimpan']);
@@ -118,7 +118,7 @@ class PresensiController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Presensi berhasil diubah',
-                'url'   =>  url('/manajemen_presensi/'),
+                'url'   =>  url_metronic('manajemen_presensi/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Presensi anda gagal diubah']);
@@ -135,7 +135,7 @@ class PresensiController extends Controller
                 'message' => 'Yeay, Presensi remunerasi berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('presensi')->with($notification);
+            return redirect_metronic('presensi')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, Presensi remunerasi gagal dihapus',

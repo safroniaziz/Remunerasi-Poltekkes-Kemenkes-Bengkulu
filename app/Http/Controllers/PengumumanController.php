@@ -85,7 +85,7 @@ class PengumumanController extends Controller
         if ($create) {
             return response()->json([
                 'text'  =>  'Yeay, Pengumuman baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_pengumuman/'),
+                'url'   =>  url_metronic('manajemen_pengumuman/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Pengumuman gagal disimpan']);
@@ -153,7 +153,7 @@ class PengumumanController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Pengumuman berhasil diubah',
-                'url'   =>  url('/manajemen_pengumuman/'),
+                'url'   =>  url_metronic('manajemen_pengumuman/'),
             ]);
         }else {
             return response()->json(['error'  =>  0, 'text'   =>  'Oopps, Pengumuman anda gagal diubah'],422);
@@ -179,7 +179,7 @@ class PengumumanController extends Controller
                     'message' => 'Yeay, pengumuman remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('pengumuman')->with($notification);
+                return redirect_metronic('pengumuman')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, pengumuman remunerasi gagal dihapus',

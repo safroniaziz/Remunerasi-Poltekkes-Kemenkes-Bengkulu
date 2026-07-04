@@ -12,6 +12,7 @@ use App\Models\RiwayatPoint;
 use Illuminate\Http\Request;
 use App\Models\RekapPerRubrik;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 
 class GeneratePointRubrikController extends Controller
@@ -52,9 +53,29 @@ class GeneratePointRubrikController extends Controller
         ->event('accessed')
         ->log(auth()->user()->nama_user . ' has Click the Generate Point Rubrik value page.');
 
+        $rubriks = NilaiEwmp::select('nama_rubrik','nama_tabel_rubrik')->get();
+
+        // Validasi: pastikan setiap rubrik menunjuk ke tabel yang benar-benar ada.
+        // Data rubrik yang salah (mis. nama_tabel_rubrik tidak valid) akan menggagalkan
+        // seluruh proses generate, jadi kita deteksi lebih dulu dan beri tahu user.
+        $rubrikBermasalah = [];
+        foreach ($rubriks as $rubrik) {
+            if (empty($rubrik->nama_tabel_rubrik) || ! Schema::hasTable($rubrik->nama_tabel_rubrik)) {
+                $rubrikBermasalah[] = '"' . ($rubrik->nama_rubrik ?: '-') . '"';
+            }
+        }
+
+        if (! empty($rubrikBermasalah)) {
+            $daftar = implode(', ', $rubrikBermasalah);
+            $notification = array(
+                'message' => 'Generate dibatalkan. Terdapat ' . count($rubrikBermasalah) . ' data rubrik yang tidak valid (tabel rubrik tidak ditemukan): ' . $daftar . '. Silakan perbaiki atau hapus data tersebut di menu Data Nilai EWMP terlebih dahulu.',
+                'alert-type' => 'error'
+            );
+            return redirect_metronic('generate_point_rubrik')->with($notification);
+        }
+
         try {
             DB::beginTransaction();
-            $rubriks = NilaiEwmp::select('nama_rubrik','nama_tabel_rubrik')->get();
             $dosens = Pegawai::select('nip')->get();
             $now = Carbon::now()->format("Y-m-d H:i:s");
 
@@ -132,10 +153,14 @@ class GeneratePointRubrikController extends Controller
                 'message' => 'Berhasil, Generate Point Rubrik Berhasil Dilakukan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('generate_point_rubrik')->with($success);
+            return redirect_metronic('generate_point_rubrik')->with($success);
         } catch (\Exception $e) {
             DB::rollBack(); // Rollback transaksi jika ada kesalahan
-            return redirect()->route('generate_point_rubrik')->withErrors(['message' => 'Gagal, terjadi kesalahan: ' . $e->getMessage()]);
+            $notification = array(
+                'message' => 'Gagal, terjadi kesalahan saat generate: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            );
+            return redirect_metronic('generate_point_rubrik')->with($notification);
         }
     }
 
@@ -201,7 +226,7 @@ class GeneratePointRubrikController extends Controller
             'message' => 'Berhasil, Perbarui Point Per Rubrik Berhasil Dilakukan',
             'alert-type' => 'success'
         );
-        return redirect()->route('generate_point_rubrik')->with($success);
+        return redirect_metronic('generate_point_rubrik')->with($success);
     }
 
     public function detailIsianRubrik(RekapPerRubrik $rekapPerRubrik){
@@ -245,7 +270,7 @@ class GeneratePointRubrikController extends Controller
                 'message' => 'Berhasil, proses pembaruan data point rubrik berhasil dilakukan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('generate_point_rubrik')->with($notification);
+            return redirect_metronic('generate_point_rubrik')->with($notification);
 
         }
         else{
@@ -253,7 +278,7 @@ class GeneratePointRubrikController extends Controller
                 'message' => 'Ooopps, silahkan pilih beberapa rubrik terlebih dahulu',
                 'alert-type' => 'error'
             );
-            return redirect()->route('generate_point_rubrik')->with($notification);
+            return redirect_metronic('generate_point_rubrik')->with($notification);
         }
     }
 }

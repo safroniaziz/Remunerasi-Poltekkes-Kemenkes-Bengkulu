@@ -79,13 +79,13 @@ class ProdiController extends Controller
                 'message' => 'Yeayy, Sinkronisasi Program Studi Dari Siakad Berhasil',
                 'alert-type' => 'success'
             );
-            return redirect()->route('prodi')->with($notification);
+            return redirect_metronic('prodi')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooooppss, Sinkronisasi gagal, coba beberapa saat lagi',
                 'alert-type' => 'error'
             );
-            return redirect()->route('prodi')->with($notification);
+            return redirect_metronic('prodi')->with($notification);
         }
     }
 
@@ -153,7 +153,7 @@ class ProdiController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Verifikator berhasil ditambahkan',
-                'url'   =>  route('prodi.verifikator',[$prodi->id_prodi]),
+                'url'   =>  route_metronic('prodi.verifikator',[$prodi->id_prodi]),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Permission gagal ditambahkan']);

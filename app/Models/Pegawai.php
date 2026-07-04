@@ -111,6 +111,20 @@ class Pegawai extends Authenticatable
         ->harga_point_ds;
     }
 
+    public function getPirJabatanFungsionalAktifAttribute(){
+        return optional($this->jabatanFungsionals()->where('is_active', 1)
+        ->orderBy('created_at', 'desc')
+        ->first()
+        ->jabatanFungsional)->pir;
+    }
+
+    public function getJobValueJabatanFungsionalAktifAttribute(){
+        return optional($this->jabatanFungsionals()->where('is_active', 1)
+        ->orderBy('created_at', 'desc')
+        ->first()
+        ->jabatanFungsional)->job_value;
+    }
+
     
     public function getTotalPangkatGolonganAktifAttribute(){
         return $this->pangkatGolongans()->where('is_active',1)->count();
@@ -150,6 +164,20 @@ class Pegawai extends Authenticatable
         ->first()
         ->jabatanDt
         ->harga_point_dt;
+    }
+
+    public function getPirJabatanDtAktifAttribute(){
+        return optional($this->riwayatJabatanDts()->where('is_active', 1)
+        ->orderBy('created_at', 'desc')
+        ->first()
+        ->jabatanDt)->pir;
+    }
+
+    public function getJobValueJabatanDtAktifAttribute(){
+        return optional($this->riwayatJabatanDts()->where('is_active', 1)
+        ->orderBy('created_at', 'desc')
+        ->first()
+        ->jabatanDt)->job_value;
     }
 
     public function jumlahPoint()

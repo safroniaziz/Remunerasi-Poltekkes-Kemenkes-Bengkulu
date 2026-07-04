@@ -186,26 +186,30 @@
         </div>
     </div>
 
-    <div class="modal fade" id="exportLoadingModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
-        <div class="modal-dialog modal-sm" role="document" style="margin-top: 15%;">
-            <div class="modal-content">
-                <div class="modal-body text-center" style="padding: 25px;">
-                    <i class="fa fa-spinner fa-spin fa-3x text-success" style="margin-bottom: 15px;"></i>
-                    <h4 style="margin: 0 0 8px 0; font-weight: 600;">Menyiapkan Export</h4>
-                    <p style="margin: 0; color: #666;">Mohon tunggu, file Excel sedang diproses...</p>
-                </div>
-            </div>
-        </div>
-    </div>
 @endsection
 
 @push('scripts')
     <script>
         $('#btnExportData').on('click', function () {
-            $('#exportLoadingModal').modal('show');
+            Swal.fire({
+                title: 'Menyiapkan Export',
+                html: 'File Excel sedang dibuat. Download akan berjalan otomatis.',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                didOpen: function () {
+                    Swal.showLoading();
+                }
+            });
+
             setTimeout(function () {
-                $('#exportLoadingModal').modal('hide');
-            }, 8000);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Export Diproses',
+                    text: 'Jika file belum muncul, cek daftar unduhan browser Anda.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#00a65a'
+                });
+            }, 2500);
         });
     </script>
 @endpush

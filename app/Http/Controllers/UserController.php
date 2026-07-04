@@ -63,7 +63,7 @@ class UserController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, User remunerasi baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_data_user/'),
+                'url'   =>  url_metronic('manajemen_data_user/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, User remunerasi gagal disimpan']);
@@ -120,7 +120,7 @@ class UserController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, User remunerasi berhasil diubah',
-                'url'   =>  url('/manajemen_data_user/'),
+                'url'   =>  url_metronic('manajemen_data_user/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, User remunerasi anda gagal diubah']);
@@ -147,7 +147,7 @@ class UserController extends Controller
                     'message' => 'Yeay, User remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('manajemen_data_user')->with($notification);
+                return redirect_metronic('manajemen_data_user')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, User remunerasi gagal dihapus',

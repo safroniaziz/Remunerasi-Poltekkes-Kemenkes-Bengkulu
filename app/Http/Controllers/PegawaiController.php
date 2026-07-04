@@ -83,7 +83,7 @@ class PegawaiController extends Controller
                 'message' => 'Ooooppss, Sinkronisasi gagal, coba beberapa saat lagi',
                 'alert-type' => 'error'
             );
-            return redirect()->route('dosen')->with($notification);
+            return redirect_metronic('dosen')->with($notification);
         }
 
         // Hitung total chunks yang dibutuhkan berdasarkan total data dan limit
@@ -160,7 +160,7 @@ class PegawaiController extends Controller
             'message' => 'Yeay, sinkronisasi data dosen dari siakad berhasil',
             'alert-type' => 'success'
         );
-        return redirect()->route('dosen')->with($notification);
+        return redirect_metronic('dosen')->with($notification);
     }
 
     public function create(){
@@ -244,7 +244,7 @@ class PegawaiController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, dosen baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_data_dosen/'),
+                'url'   =>  url_metronic('manajemen_data_dosen/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, usulan anda gagal disimpan']);
@@ -333,7 +333,7 @@ class PegawaiController extends Controller
             if ($update) {
                 return response()->json([
                     'text'  =>  'Yeay, dosen baru berhasil diubah',
-                    'url'   =>  url('/manajemen_data_dosen/'),
+                    'url'   =>  url_metronic('manajemen_data_dosen/'),
                 ]);
             }else {
                 return response()->json(['text' =>  'Oopps, usulan anda gagal diubah']);
@@ -361,7 +361,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data dosen berhasil dinonaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen')->with($notification);
+                return redirect_metronic('dosen')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data dosen gagal dinonaktifkan',
@@ -392,7 +392,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data dosen berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen')->with($notification);
+                return redirect_metronic('dosen')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data dosen gagal diaktifkan',
@@ -453,7 +453,7 @@ class PegawaiController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, riwayat jabatan fungsional berhasil ditambahkan',
-                'url'   =>  route('dosen.riwayat_jabatan_fungsional',[$pegawai->slug]),
+                'url'   =>  route_metronic('dosen.riwayat_jabatan_fungsional',[$pegawai->slug]),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, riwayat jabatan fungsional gagal disimpan']);
@@ -486,7 +486,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data riwayat jabatan fungsional berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
+                return redirect_metronic('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data riwayat jabatan fungsional gagal diaktifkan',
@@ -517,7 +517,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data riwayat jabatan fungsional berhasil dinonaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
+                return redirect_metronic('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data riwayat jabatan fungsional gagal dinonaktifkan',
@@ -554,7 +554,7 @@ class PegawaiController extends Controller
                 'message' => 'Yeay, data riwayat jabatan fungsional berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
+            return redirect_metronic('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
         }
     }
 
@@ -645,7 +645,7 @@ class PegawaiController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, riwayat pangkat & golongan berhasil ditambahkan',
-                'url'   =>  route('dosen.riwayat_pangkat_golongan',[$pegawai->slug]),
+                'url'   =>  route_metronic('dosen.riwayat_pangkat_golongan',[$pegawai->slug]),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, riwayat pangkat & golongan gagal disimpan']);
@@ -677,7 +677,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data riwayat pangkat & golongan berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen.riwayat_pangkat_golongan',[$pegawai->slug])->with($notification);
+                return redirect_metronic('dosen.riwayat_pangkat_golongan',[$pegawai->slug])->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data riwayat pangkat & golongan gagal diaktifkan',
@@ -713,7 +713,7 @@ class PegawaiController extends Controller
                 'message' => 'Yeay, data riwayat pangkat & golongan berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('dosen.riwayat_pangkat_golongan',[$pegawai->slug])->with($notification);
+            return redirect_metronic('dosen.riwayat_pangkat_golongan',[$pegawai->slug])->with($notification);
         }
     }
 
@@ -770,7 +770,7 @@ class PegawaiController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, riwayat jabatan DT berhasil ditambahkan',
-                'url'   =>  route('dosen.riwayat_jabatan_dt',[$pegawai->slug]),
+                'url'   =>  route_metronic('dosen.riwayat_jabatan_dt',[$pegawai->slug]),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, riwayat jabatan DT gagal disimpan']);
@@ -802,7 +802,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data riwayat jabatan dt berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen.riwayat_jabatan_dt',[$pegawai->slug])->with($notification);
+                return redirect_metronic('dosen.riwayat_jabatan_dt',[$pegawai->slug])->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data riwayat jabatan dt gagal diaktifkan',
@@ -833,7 +833,7 @@ class PegawaiController extends Controller
                     'message' => 'Yeay, data riwayat jabatan dt berhasil dinonaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('dosen.riwayat_jabatan_dt',[$pegawai->slug])->with($notification);
+                return redirect_metronic('dosen.riwayat_jabatan_dt',[$pegawai->slug])->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data riwayat jabatan dt gagal dinonaktifkan',
@@ -868,7 +868,7 @@ class PegawaiController extends Controller
                 'message' => 'Yeay, data riwayat jabatan fungsional berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
+            return redirect_metronic('dosen.riwayat_jabatan_fungsional',[$pegawai->slug])->with($notification);
         }
 
     }

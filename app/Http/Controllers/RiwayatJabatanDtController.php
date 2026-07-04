@@ -70,7 +70,7 @@ class RiwayatJabatanDtController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Riwayat Jabatan DT baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_riwayat_jabatan_dt/'),
+                'url'   =>  url_metronic('manajemen_riwayat_jabatan_dt/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Riwayat Jabatan DT gagal disimpan']);
@@ -129,7 +129,7 @@ class RiwayatJabatanDtController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Riwayat Jabatan DT berhasil diubah',
-                'url'   =>  url('/manajemen_riwayat_jabatan_dt/'),
+                'url'   =>  url_metronic('manajemen_riwayat_jabatan_dt/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Riwayat Jabatan DT anda gagal diubah']);
@@ -156,7 +156,7 @@ class RiwayatJabatanDtController extends Controller
                 'message' => 'Yeay, data Riwayat Jabatan DT berhasil dinonaktifkan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('jabatan_fungsional')->with($notification);
+            return redirect_metronic('jabatan_fungsional')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, data Riwayat Jabatan DT gagal dinonaktifkan',
@@ -188,7 +188,7 @@ class RiwayatJabatanDtController extends Controller
                     'message' => 'Yeay, data Riwayat Jabatan DT berhasil diaktifkan',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('jabatan_fungsional')->with($notification);
+                return redirect_metronic('jabatan_fungsional')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, data Riwayat Jabatan DT gagal diaktifkan',
@@ -218,7 +218,7 @@ class RiwayatJabatanDtController extends Controller
                     'message' => 'Yeay, Riwayat Jabatan DT remunerasi berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('jabatan_fungsional')->with($notification);
+                return redirect_metronic('jabatan_fungsional')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, Riwayat Jabatan DT remunerasi gagal dihapus',

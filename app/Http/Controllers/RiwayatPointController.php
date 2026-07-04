@@ -82,7 +82,7 @@ class RiwayatPointController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Riwayat Point baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_riwayat_point/'),
+                'url'   =>  url_metronic('manajemen_riwayat_point/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Riwayat Point gagal disimpan']);
@@ -143,7 +143,7 @@ class RiwayatPointController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Riwayat Point berhasil diubah',
-                'url'   =>  url('/manajemen_riwayat_point/'),
+                'url'   =>  url_metronic('manajemen_riwayat_point/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Riwayat Point anda gagal diubah']);
@@ -170,7 +170,7 @@ class RiwayatPointController extends Controller
                         'message' => 'Yeay, Riwayat Point remunerasi berhasil dihapus',
                         'alert-type' => 'success'
                     );
-                    return redirect()->route('pegawai')->with($notification);
+                    return redirect_metronic('pegawai')->with($notification);
                 }else {
                     $notification = array(
                         'message' => 'Ooopps, Riwayat Point remunerasi gagal dihapus',

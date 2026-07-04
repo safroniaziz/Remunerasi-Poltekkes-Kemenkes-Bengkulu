@@ -43,6 +43,7 @@ class NilaiEwmpController extends Controller
             'nama_rubrik'          =>  'required',
             'nama_tabel_rubrik'    =>  'required',
             'ewmp'                 =>  'required|numeric',
+            'maksimum_poin'        =>  'nullable|numeric',
         ];
         $text = [
             'kelompok_rubrik_id.required'   => 'Kelompok Rubrik harus diisi',
@@ -50,6 +51,7 @@ class NilaiEwmpController extends Controller
             'nama_tabel_rubrik.required'    => 'Nama Tabel rubrik harus diisi',
             'ewmp.required'                 => 'Nilai Ewmp harus diisi',
             'ewmp.numeric'                  => 'Nilai Ewmp harus berupa angka',
+            'maksimum_poin.numeric'         => 'Maksimum Poin harus berupa angka',
         ];
 
         $validasi = Validator::make($request->all(), $rules, $text);
@@ -63,6 +65,7 @@ class NilaiEwmpController extends Controller
             'slug'                      =>  Str::slug($request->nama_rubrik),
             'nama_tabel_rubrik'         =>  $request->nama_tabel_rubrik,
             'ewmp'                      =>  $request->ewmp,
+            'maksimum_poin'             =>  $request->maksimum_poin,
             'is_active'                 =>  1,
         ]);
 
@@ -78,7 +81,7 @@ class NilaiEwmpController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, nilai ewmp baru berhasil ditambahkan',
-                'url'   =>  url('/manajemen_nilai_ewmp/'),
+                'url'   =>  url_metronic('manajemen_nilai_ewmp/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, nilai ewmp gagal disimpan']);
@@ -104,6 +107,7 @@ class NilaiEwmpController extends Controller
             'nama_rubrik'          =>  'required',
             'nama_tabel_rubrik'    =>  'required',
             'ewmp'                 =>  'required|numeric',
+            'maksimum_poin'        =>  'nullable|numeric',
         ];
         $text = [
             'kelompok_rubrik_id.required'   => 'Kelompok Rubrik harus diisi',
@@ -111,6 +115,7 @@ class NilaiEwmpController extends Controller
             'nama_tabel_rubrik.required'    => 'Nama Tabel rubrik harus diisi',
             'ewmp.required'                 => 'Nilai Ewmp harus diisi',
             'ewmp.numeric'                  => 'Nilai Ewmp harus berupa angka',
+            'maksimum_poin.numeric'         => 'Maksimum Poin harus berupa angka',
         ];
 
         $validasi = Validator::make($request->all(), $rules, $text);
@@ -125,6 +130,7 @@ class NilaiEwmpController extends Controller
             'nama_rubrik'               =>  $request->nama_rubrik,
             'nama_tabel_rubrik'         =>  $request->nama_tabel_rubrik,
             'ewmp'                      =>  $request->ewmp,
+            'maksimum_poin'             =>  $request->maksimum_poin,
             'is_active'                 =>  1,
         ]);
 
@@ -142,7 +148,7 @@ class NilaiEwmpController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, nilai ewmp berhasil diubah',
-                'url'   =>  url('/manajemen_nilai_ewmp/'),
+                'url'   =>  url_metronic('manajemen_nilai_ewmp/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, nilai ewmp anda gagal diubah']);
@@ -168,7 +174,7 @@ class NilaiEwmpController extends Controller
                 'message'    => 'Yeay, data nilai ewmp berhasil dinonaktifkan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('nilai_ewmp')->with($notification);
+            return redirect_metronic('nilai_ewmp')->with($notification);
         }else {
             $notification = array(
                 'message'    => 'Ooopps, data nilai ewmp gagal dinonaktifkan',
@@ -199,7 +205,7 @@ class NilaiEwmpController extends Controller
                 'message' => 'Yeay, data nilai ewmp berhasil diaktifkan',
                 'alert-type' => 'success'
             );
-            return redirect()->route('nilai_ewmp')->with($notification);
+            return redirect_metronic('nilai_ewmp')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, data nilai ewmp gagal diaktifkan',
@@ -227,7 +233,7 @@ class NilaiEwmpController extends Controller
                 'message' => 'Yeay, Nilai Ewmp remunerasi berhasil dihapus',
                 'alert-type' => 'success'
             );
-            return redirect()->route('nilai_ewmp')->with($notification);
+            return redirect_metronic('nilai_ewmp')->with($notification);
         }else {
             $notification = array(
                 'message' => 'Ooopps, nilai ewmp remunerasi gagal dihapus',

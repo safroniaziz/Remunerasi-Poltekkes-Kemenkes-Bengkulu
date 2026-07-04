@@ -44,7 +44,7 @@ class PermissionController extends Controller
         if ($simpan) {
             return response()->json([
                 'text'  =>  'Yeay, Permission berhasil ditambahkan',
-                'url'   =>  url('/manajemen_permission/'),
+                'url'   =>  url_metronic('manajemen_permission/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Permission gagal disimpan']);
@@ -88,7 +88,7 @@ class PermissionController extends Controller
         if ($update) {
             return response()->json([
                 'text'  =>  'Yeay, Permission berhasil diubah',
-                'url'   =>  url('/manajemen_permission/'),
+                'url'   =>  url_metronic('manajemen_permission/'),
             ]);
         }else {
             return response()->json(['text' =>  'Oopps, Permission gagal diubah']);
@@ -112,7 +112,7 @@ class PermissionController extends Controller
                     'message' => 'Yeay, Permission berhasil dihapus',
                     'alert-type' => 'success'
                 );
-                return redirect()->route('manajemen_permission')->with($notification);
+                return redirect_metronic('manajemen_permission')->with($notification);
             }else {
                 $notification = array(
                     'message' => 'Ooopps, Permission gagal dihapus',

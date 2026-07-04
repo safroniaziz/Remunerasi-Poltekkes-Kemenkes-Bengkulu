@@ -125,7 +125,7 @@
 @endcan
 
 @can('read-periode')
-    <li class="header" style="font-weight:bold">MANAJEMEN PENGATURAN</li>
+    <li class="header" style="font-weight:bold">PENGATURAN</li>
     <li class="{{ set_active('periode_penilaian') }}">
         <a href="{{ route('periode_penilaian') }}">
             <i class="fa fa-calendar"></i>
