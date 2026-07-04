@@ -24,7 +24,7 @@ class RedirectIfAuthenticated
                 $user = Auth::guard($guard)->user();
 
                 if ($user->hasRole('administrator') || $user->hasRole('pimpinan')) {
-                    return redirect(RouteServiceProvider::HOME);
+                    return redirect()->route('v2.dashboard');
                 } elseif ($user->hasRole('verifikator') || $user->hasRole('operator')) {
                     return redirect()->route('cari_dosen');
                 } else {

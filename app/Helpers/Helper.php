@@ -4,17 +4,43 @@
 
     function set_active($uri, $output = 'active')
     {
-        if( is_array($uri) ) {
-        foreach ($uri as $u) {
-            if (Route::is($u)) {
-            return $output;
-            }
-        }
-        } else {
-            if (Route::is($uri)){
+        $names = is_array($uri) ? $uri : [$uri];
+
+        foreach ($names as $name) {
+            if (route_name_is_active($name)) {
                 return $output;
             }
         }
+    }
+
+    function route_name_is_active(string $name): bool
+    {
+        if (Route::is($name)) {
+            return true;
+        }
+
+        if (! str_starts_with($name, 'v2.') && Route::is('v2.' . $name)) {
+            return true;
+        }
+
+        // Halaman v2 yang masih lewat fallback proxy bernama v2.fallback.
+        if (! Route::is('v2.fallback')) {
+            return false;
+        }
+
+        $routeName = Route::has('v2.' . $name) ? 'v2.' . $name : (Route::has($name) ? $name : null);
+        if (! $routeName) {
+            return false;
+        }
+
+        $legacyPath = ltrim(strip_app_base_path(parse_url(route($routeName, [], false), PHP_URL_PATH) ?: '/'), '/');
+
+        return request()->is(
+            'v2/' . $legacyPath,
+            'v2/' . $legacyPath . '/*',
+            $legacyPath,
+            $legacyPath . '/*'
+        );
     }
 
     function metronic_active()

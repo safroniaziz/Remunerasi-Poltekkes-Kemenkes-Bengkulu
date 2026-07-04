@@ -70,7 +70,21 @@ use App\Http\Controllers\R08MengujiSeminarProposalKtiLtaSkripsiController;
 |
 */
 
-Route::get('/', fn() => redirect()->route('login'))->name('home');
+Route::get('/', function () {
+    if (auth()->check()) {
+        $user = auth()->user();
+
+        if ($user->hasRole('administrator') || $user->hasRole('pimpinan')) {
+            return redirect()->route('v2.dashboard');
+        }
+
+        if ($user->hasRole('verifikator') || $user->hasRole('operator')) {
+            return redirect()->route('cari_dosen');
+        }
+    }
+
+    return redirect()->route('login');
+})->name('home');
 Route::get('/pengumuman/{pengumuman}/detail', [WelcomeController::class, 'pengumumanDetail'])->name('home.detail');
 Route::get('/pengumuman/{pengumuman}/download', [WelcomeController::class, 'downloadPengumuman'])->name('home.download_pengumuman');
 
@@ -90,7 +104,7 @@ Route::match(['get', 'post'], '/siakad-proxy/{path?}', [SiakadProxyController::c
     ->name('siakad.proxy');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::redirect('/home', '/dashboard', 301);
+    Route::redirect('/home', '/v2/dashboard', 301);
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::view('/admin-preview/metronic', 'backend.preview.metronic')->name('admin.preview.metronic');
 
