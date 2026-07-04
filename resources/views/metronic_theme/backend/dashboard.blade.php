@@ -123,68 +123,6 @@
             @endforeach
         </div>
 
-        {{-- ===== Charts row 1: Area jurusan + Donut gender ===== --}}
-        <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-            <div class="col-xl-8">
-                <div class="card card-flush h-100 border-0 shadow-sm">
-                    <div class="card-header pt-7">
-                        <div class="card-title flex-column">
-                            <h3 class="fw-bold text-gray-900 m-0">Distribusi Dosen per Jurusan</h3>
-                            <span class="text-gray-500 fs-7 mt-1">Sebaran dosen aktif pada setiap jurusan</span>
-                        </div>
-                        <div class="card-toolbar">
-                            <span class="badge badge-light-primary fs-7 fw-bold">Total {{ number_format($jurusanData->sum()) }} dosen</span>
-                        </div>
-                    </div>
-                    <div class="card-body pt-5">
-                        @if($jurusanData->sum() > 0)
-                            <div id="chart_area_jurusan" style="min-height: 350px;"></div>
-                        @else
-                            @include('backend.partials.chart-empty', ['icon' => 'ki-chart-line-star', 'title' => 'Belum ada data dosen', 'desc' => 'Data distribusi dosen per jurusan akan muncul di sini setelah data dosen tersedia.'])
-                        @endif
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-4">
-                <div class="card card-flush h-100 border-0 shadow-sm">
-                    <div class="card-header pt-7">
-                        <div class="card-title flex-column">
-                            <h3 class="fw-bold text-gray-900 m-0">Komposisi Gender</h3>
-                            <span class="text-gray-500 fs-7 mt-1">Dosen aktif menurut jenis kelamin</span>
-                        </div>
-                    </div>
-                    <div class="card-body pt-5 d-flex flex-center">
-                        @if($genderData->sum() > 0)
-                            <div id="chart_donut_gender" style="min-height: 330px; width:100%;"></div>
-                        @else
-                            @include('backend.partials.chart-empty', ['icon' => 'ki-people', 'title' => 'Belum ada data', 'desc' => 'Komposisi gender dosen belum dapat ditampilkan.'])
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- ===== Charts row 2: Horizontal bar summary ===== --}}
-        <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-            <div class="col-12">
-                <div class="card card-flush border-0 shadow-sm">
-                    <div class="card-header pt-7">
-                        <div class="card-title flex-column">
-                            <h3 class="fw-bold text-gray-900 m-0">Ringkasan Data Master</h3>
-                            <span class="text-gray-500 fs-7 mt-1">Perbandingan jumlah entitas utama pada aplikasi</span>
-                        </div>
-                    </div>
-                    <div class="card-body pt-5">
-                        @if(array_sum($masterSummary['data']) > 0)
-                            <div id="chart_bar_summary" style="min-height: 360px;"></div>
-                        @else
-                            @include('backend.partials.chart-empty', ['icon' => 'ki-chart-simple', 'title' => 'Belum ada data master', 'desc' => 'Ringkasan entitas utama akan tampil setelah data master terisi.'])
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-
         {{-- ===== Rumus & Parameter Perhitungan Remunerasi ===== --}}
         @php
             $svc = \App\Services\RemunerasiService::class;
@@ -282,6 +220,68 @@
                             <strong>PIR</strong> &amp; <strong>Job Value</strong> diatur per grade di menu Data Jabatan (grade tertinggi antara Jabatan Fungsional &amp; Jabatan Tambahan yang dipakai).
                             <strong>Harga per Poin</strong> dan <strong>Gaji BLU</strong> otomatis dihitung ulang saat menyimpan PIR.
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ===== Charts row 1: Area jurusan + Donut gender ===== --}}
+        <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+            <div class="col-xl-8">
+                <div class="card card-flush h-100 border-0 shadow-sm">
+                    <div class="card-header pt-7">
+                        <div class="card-title flex-column">
+                            <h3 class="fw-bold text-gray-900 m-0">Distribusi Dosen per Jurusan</h3>
+                            <span class="text-gray-500 fs-7 mt-1">Sebaran dosen aktif pada setiap jurusan</span>
+                        </div>
+                        <div class="card-toolbar">
+                            <span class="badge badge-light-primary fs-7 fw-bold">Total {{ number_format($jurusanData->sum()) }} dosen</span>
+                        </div>
+                    </div>
+                    <div class="card-body pt-5">
+                        @if($jurusanData->sum() > 0)
+                            <div id="chart_area_jurusan" style="min-height: 350px;"></div>
+                        @else
+                            @include('backend.partials.chart-empty', ['icon' => 'ki-chart-line-star', 'title' => 'Belum ada data dosen', 'desc' => 'Data distribusi dosen per jurusan akan muncul di sini setelah data dosen tersedia.'])
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4">
+                <div class="card card-flush h-100 border-0 shadow-sm">
+                    <div class="card-header pt-7">
+                        <div class="card-title flex-column">
+                            <h3 class="fw-bold text-gray-900 m-0">Komposisi Gender</h3>
+                            <span class="text-gray-500 fs-7 mt-1">Dosen aktif menurut jenis kelamin</span>
+                        </div>
+                    </div>
+                    <div class="card-body pt-5 d-flex flex-center">
+                        @if($genderData->sum() > 0)
+                            <div id="chart_donut_gender" style="min-height: 330px; width:100%;"></div>
+                        @else
+                            @include('backend.partials.chart-empty', ['icon' => 'ki-people', 'title' => 'Belum ada data', 'desc' => 'Komposisi gender dosen belum dapat ditampilkan.'])
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ===== Charts row 2: Horizontal bar summary ===== --}}
+        <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+            <div class="col-12">
+                <div class="card card-flush border-0 shadow-sm">
+                    <div class="card-header pt-7">
+                        <div class="card-title flex-column">
+                            <h3 class="fw-bold text-gray-900 m-0">Ringkasan Data Master</h3>
+                            <span class="text-gray-500 fs-7 mt-1">Perbandingan jumlah entitas utama pada aplikasi</span>
+                        </div>
+                    </div>
+                    <div class="card-body pt-5">
+                        @if(array_sum($masterSummary['data']) > 0)
+                            <div id="chart_bar_summary" style="min-height: 360px;"></div>
+                        @else
+                            @include('backend.partials.chart-empty', ['icon' => 'ki-chart-simple', 'title' => 'Belum ada data master', 'desc' => 'Ringkasan entitas utama akan tampil setelah data master terisi.'])
+                        @endif
                     </div>
                 </div>
             </div>
