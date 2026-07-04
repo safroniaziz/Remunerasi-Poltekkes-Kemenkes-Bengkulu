@@ -55,15 +55,15 @@
             <!-- hero -->
             <div class="relative z-10 flex flex-1 flex-col justify-center py-10">
                 <span class="inline-flex w-fit items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-xs font-semibold text-gold backdrop-blur-md">
-                    <span class="h-1.5 w-1.5 rounded-full bg-gold animate-pulse"></span> Portal Resmi Remunerasi
+                    <span class="h-1.5 w-1.5 rounded-full bg-gold animate-pulse"></span> Sistem Remunerasi Internal
                 </span>
 
                 <h2 class="mt-6 font-heading text-3xl font-extrabold leading-[1.15] lg:text-4xl">
-                    Kelola Remunerasi
-                    <span class="block bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">Transparan & Akurat</span>
+                    Penghitungan Remunerasi
+                    <span class="block bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">Berbasis Rubrik Kinerja</span>
                 </h2>
                 <p class="mt-4 max-w-md text-sm leading-relaxed text-gray-300/90 lg:text-base">
-                    Satu pintu untuk memantau, menghitung, dan mengelola remunerasi dosen &amp; tenaga kependidikan secara real-time.
+                    Digunakan untuk input kinerja, verifikasi rubrik, dan rekap nominatif dosen serta tenaga kependidikan Poltekkes Kemenkes Bengkulu.
                 </p>
 
                 <!-- kartu fitur -->
@@ -73,8 +73,8 @@
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-white">Data Real-time</p>
-                            <p class="text-xs text-gray-400">Pantau remunerasi kapan saja</p>
+                            <p class="text-sm font-semibold text-white">Rekap per Periode</p>
+                            <p class="text-xs text-gray-400">Poin rubrik dan nominatif tiap semester</p>
                         </div>
                     </div>
 
@@ -83,8 +83,8 @@
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5m6.656-1.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5"/></svg>
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-white">Terintegrasi SIAKAD</p>
-                            <p class="text-xs text-gray-400">Login & data sinkron otomatis</p>
+                            <p class="text-sm font-semibold text-white">Terhubung SIAKAD</p>
+                            <p class="text-xs text-gray-400">Dosen login memakai akun SIAKAD</p>
                         </div>
                     </div>
 
@@ -93,8 +93,8 @@
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-white">Aman &amp; Terpercaya</p>
-                            <p class="text-xs text-gray-400">Akses terlindungi 24/7</p>
+                            <p class="text-sm font-semibold text-white">Akses Sesuai Peran</p>
+                            <p class="text-xs text-gray-400">Admin, verifikator, dan dosen terpisah</p>
                         </div>
                     </div>
                 </div>
@@ -108,12 +108,12 @@
                         <p class="text-[11px] text-gray-400">Jurusan</p>
                     </div>
                     <div>
-                        <p class="font-heading text-2xl font-extrabold text-white">24/7</p>
-                        <p class="text-[11px] text-gray-400">Akses Online</p>
+                        <p class="font-heading text-2xl font-extrabold text-white">30</p>
+                        <p class="text-[11px] text-gray-400">Rubrik</p>
                     </div>
                     <div>
-                        <p class="font-heading text-2xl font-extrabold text-white">100%</p>
-                        <p class="text-[11px] text-gray-400">Transparan</p>
+                        <p class="font-heading text-2xl font-extrabold text-white">Per</p>
+                        <p class="text-[11px] text-gray-400">Semester</p>
                     </div>
                 </div>
                 <p class="mt-6 text-xs text-gray-400">&copy; {{ date('Y') }} Poltekkes Kemenkes Bengkulu.</p>
