@@ -95,12 +95,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/admin-preview/metronic', 'backend.preview.metronic')->name('admin.preview.metronic');
 
     Route::redirect('/metronic', '/v2/dashboard', 301);
+    // Jangan redirect /metronic/assets/* — file statis ada di public/metronic/assets/.
     Route::get('/metronic/{path}', function (string $path = '') {
         $target = '/v2/' . ltrim($path, '/');
         $query  = request()->getQueryString();
 
         return redirect($query ? $target . '?' . $query : $target, 301);
-    })->where('path', '.*');
+    })->where('path', '^(?!assets(?:/|$)).*');
 
     Route::prefix('v2')->name('v2.')->middleware('metronic.theme')->group(function () {
         Route::redirect('/home', '/v2/dashboard', 301);
