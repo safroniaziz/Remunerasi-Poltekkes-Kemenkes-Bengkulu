@@ -8,6 +8,7 @@ use App\Models\Periode;
 use App\Models\NilaiEwmp;
 use App\Services\Siakad\SiakadClient;
 use App\Services\Siakad\SiakadException;
+use App\Http\Controllers\Dosen\Concerns\InitRubrikPerkuliahan;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\R02PerkuliahanPraktikum;
@@ -21,14 +22,11 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class R02DosenPerkuliahanPraktikumController extends Controller
 {
-    private $nilai_ewmp;
-    private $periode;
-    private $periodeAktif;
+    use InitRubrikPerkuliahan;
+
     public function __construct()
     {
-        $this->periode = Periode::where('is_active',1)->first();
-        $this->periodeAktif = $this->periode->tahun_ajaran.''.$this->periode->semester;
-        $this->nilai_ewmp = NilaiEwmp::where('nama_tabel_rubrik','r02_perkuliahan_praktikums')->first();
+        $this->initRubrikContext('r02_perkuliahan_praktikums');
     }
 
     public function index(){
@@ -74,7 +72,11 @@ class R02DosenPerkuliahanPraktikumController extends Controller
             return response()->json(['error'  =>  0, 'text'   =>  $validasi->errors()->first()],422);
         }
 
-        $point = (($request->jumlah_tatap_muka/16)*($request->jumlah_mahasiswa/40))* $this->nilai_ewmp->ewmp*$request->jumlah_sks;
+        $point = $this->hitungPointPerkuliahan(
+            (int) $request->jumlah_tatap_muka,
+            (int) $request->jumlah_mahasiswa,
+            (float) $request->jumlah_sks,
+        );
         $simpan = R02PerkuliahanPraktikum::create([
             'periode_id'        =>  $this->periode->id,
             // 'nip'               =>  Auth::user()?->pegawai_nip,
@@ -154,7 +156,11 @@ class R02DosenPerkuliahanPraktikumController extends Controller
             return response()->json(['error'  =>  0, 'text'   =>  $validasi->errors()->first()],422);
         }
 
-        $point = (($request->jumlah_tatap_muka/16)*($request->jumlah_mahasiswa/40))* $this->nilai_ewmp->ewmp*$request->jumlah_sks;
+        $point = $this->hitungPointPerkuliahan(
+            (int) $request->jumlah_tatap_muka,
+            (int) $request->jumlah_mahasiswa,
+            (float) $request->jumlah_sks,
+        );
 
         $data =  R02PerkuliahanPraktikum::where('id',$request->r02perkuliahanpraktikum_id_edit)->first();
         $oldData = $data->toArray();
@@ -372,7 +378,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
             $jumlahSks  = $kelas['sks_mk_info']['praktikum'] ?? 0;
             $jumlahTM   = count($presensi);
             $jmlPeserta = $kelas['jml_peserta'] ?? 0;
-            $point      = (($jumlahTM / 16) * ($jmlPeserta / 40)) * $this->nilai_ewmp->ewmp * $jumlahSks;
+            $point      = $this->hitungPointPerkuliahan($jumlahTM, $jmlPeserta, (float) $jumlahSks);
 
             $perkuliahan[] = [
                 'periode_id'        => $this->periode->id,
