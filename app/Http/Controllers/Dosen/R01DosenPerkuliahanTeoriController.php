@@ -9,15 +9,12 @@ use App\Models\Pegawai;
 use App\Models\Periode;
 use App\Models\PerkuliahanTeori;
 use App\Services\Siakad\SiakadClient;
-use App\Services\Siakad\SiakadException;
 use App\Http\Controllers\Dosen\Concerns\InitRubrikPerkuliahan;
 use Illuminate\Http\Request;
 use App\Models\R01PerkuliahanTeori;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -275,129 +272,23 @@ class R01DosenPerkuliahanTeoriController extends Controller
     }
 
     public function siakad(Request $request, SiakadClient $siakad){
-        $kodeJenjang = substr((string) $request->kodeProdi, 0, 1);
-        $kodeProdi   = substr((string) $request->kodeProdi, 1);
-        $nipDosen    = Auth::user()?->pegawai_nip;
-
-        try {
-            $kelasList = $siakad->getKelasPerkuliahan(
-                thsms:  $this->periodeAktif,
-                kdjen:  $kodeJenjang,
-                kdpst:  $kodeProdi,
-                nodos:  (string) $nipDosen,
-                limit:  30,
-            );
-        } catch (SiakadException $e) {
-            Log::warning('R01 siakad fetch kelas gagal', ['error' => $e->getMessage()]);
-            return [
-                'res'         => '<tr><td colspan="8" class="text-danger text-center">Gagal ambil data dari SIAKAD: ' . e($e->getMessage()) . '</td></tr>',
-                'kodeProdi'   => $kodeProdi,
-                'kodeJenjang' => $kodeJenjang,
-            ];
-        }
-
-        // Prefetch kelas yg sudah tersimpan (hindari N+1 di partial).
-        $idKlsList = array_column($kelasList, 'id_kls');
-        $existing  = R01PerkuliahanTeori::where('periode_id', $this->periode->id)
-            ->where('nip', $nipDosen)
-            ->whereIn('kode_kelas', $idKlsList)
-            ->pluck('kode_kelas')
-            ->flip();
-
-        return [
-            'res' => view('backend.dosen.rubriks._siakad_kelas_rows', [
-                'kelasList' => $kelasList,
-                'existing'  => $existing,
-                'sksField'  => 'teori',
-            ])->render(),
-            'kodeProdi'   => $kodeProdi,
-            'kodeJenjang' => $kodeJenjang,
-        ];
+        return $this->siakadFetchKelas(
+            request:    $request,
+            siakad:     $siakad,
+            modelClass: R01PerkuliahanTeori::class,
+            sksField:   'teori',
+            rubricTag:  'R01',
+        );
     }
 
     public function siakadPost(Request $request, SiakadClient $siakad){
-        $nipDosen    = Auth::user()?->pegawai_nip;
-        $kodeJenjang = $request->kodeJenjang;
-        $kodeProdi   = $request->kodeProdi;
-
-        if (empty($request->id_kelas) || !is_array($request->id_kelas)) {
-            return response()->json(['text' => 'Pilih minimal satu kelas'], 422);
-        }
-
-        $perkuliahan = [];
-        $errors      = [];
-
-        foreach ($request->id_kelas as $idKelas) {
-            try {
-                $kelasResp = $siakad->getKelasPerkuliahan(
-                    thsms:  $this->periodeAktif,
-                    kdjen:  $kodeJenjang,
-                    kdpst:  $kodeProdi,
-                    idKls:  $idKelas,
-                    limit:  5,
-                );
-                $kelas = $kelasResp[0] ?? null;
-                if (!$kelas) {
-                    $errors[] = "Kelas {$idKelas} tidak ditemukan di SIAKAD";
-                    continue;
-                }
-
-                $absensiResp = $siakad->getAbsensi(
-                    thsms:  $this->periodeAktif,
-                    kdjen:  $kodeJenjang,
-                    kdpst:  $kodeProdi,
-                    idKls:  $idKelas,
-                    nodos:  (string) $nipDosen,
-                    date1:  $this->periode->tanggal_awal,
-                    date2:  $this->periode->tanggal_akhir,
-                );
-                $presensi = $absensiResp[0]['detail'] ?? [];
-            } catch (SiakadException $e) {
-                Log::warning('R01 siakad fetch gagal', ['id_kls' => $idKelas, 'error' => $e->getMessage()]);
-                $errors[] = "Kelas {$idKelas}: {$e->getMessage()}";
-                continue;
-            }
-
-            $jumlahSks  = $kelas['sks_mk_info']['teori'] ?? 0;
-            $jumlahTM   = count($presensi);
-            $jmlPeserta = $kelas['jml_peserta'] ?? 0;
-            $point      = $this->hitungPointPerkuliahan($jumlahTM, $jmlPeserta, (float) $jumlahSks);
-
-            $perkuliahan[] = [
-                'periode_id'        => $this->periode->id,
-                'nip'               => $nipDosen,
-                'nama_matkul'       => $kelas['nama_mk'],
-                'kode_kelas'        => $kelas['id_kls'],
-                'jumlah_sks'        => $jumlahSks,
-                'jumlah_mahasiswa'  => $jmlPeserta,
-                'jumlah_tatap_muka' => $jumlahTM,
-                'id_prodi'          => $kodeJenjang . $kodeProdi,
-                'is_bkd'            => 0,
-                'is_verified'       => 0,
-                'sumber_data'       => 'siakad',
-                'point'             => $point,
-                'created_at'        => now(),
-                'updated_at'        => now(),
-                'keterangan'        => $request->keterangan,
-            ];
-        }
-
-        if (empty($perkuliahan)) {
-            return response()->json([
-                'text' => 'Gagal: tidak ada data valid. ' . implode(' | ', $errors),
-            ], 422);
-        }
-
-        DB::transaction(fn () => R01PerkuliahanTeori::insert($perkuliahan));
-
-        $msg = 'Yeay, Data Pengajaran Teori Siakad Berhasil Disimpan (' . count($perkuliahan) . ' kelas)';
-        if (!empty($errors)) {
-            $msg .= '. Beberapa gagal: ' . implode(' | ', $errors);
-        }
-
-        return response()->json([
-            'text' => $msg,
-            'url'  => url('/dosen/r_01_perkuliahan_teori/'),
-        ]);
+        return $this->siakadStorePerkuliahan(
+            request:      $request,
+            siakad:       $siakad,
+            modelClass:   R01PerkuliahanTeori::class,
+            sksField:     'teori',
+            rubricTag:    'R01',
+            redirectPath: '/dosen/r_01_perkuliahan_teori/',
+        );
     }
 }
