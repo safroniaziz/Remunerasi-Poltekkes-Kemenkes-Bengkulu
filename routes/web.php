@@ -80,7 +80,7 @@ Route::get('/', function () {
         }
 
         if ($user->hasRole('verifikator') || $user->hasRole('operator')) {
-            return redirect()->route('cari_dosen');
+            return redirect()->route('v2.cari_dosen');
         }
     }
 
@@ -121,6 +121,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('v2')->name('v2.')->middleware('metronic.theme')->group(function () {
         Route::redirect('/home', '/v2/dashboard', 301);
         Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+
+        Route::controller(SessionController::class)->group(function () {
+            Route::get('/cari_dosen', 'cariDosen')->name('cari_dosen');
+            Route::post('/cari_dosen', 'cari')->name('cari_dosen.post');
+            Route::get('/cari_dosen/get_data_dosen', 'getDataDosen')->name('cari_dosen.get_data_dosen');
+            Route::get('/remove_session', 'removeSession')->name('cari_dosen.remove_session');
+        });
 
         Route::controller(ProdiController::class)->group(function () {
             Route::get('/data_program_studi', 'index')->name('prodi');

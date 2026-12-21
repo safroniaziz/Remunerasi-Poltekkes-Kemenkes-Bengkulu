@@ -1,19 +1,17 @@
-{{-- Dashboard --}}
+{{-- Dashboard: verifikator/operator -> cari_dosen, lainnya -> dashboard admin --}}
+@php
+    $isVerifikatorOperator = auth()->user()?->can('dashboard-verifikator');
+    $dashboardRoute        = $isVerifikatorOperator ? 'cari_dosen' : 'dashboard';
+    $dashboardActive       = $isVerifikatorOperator
+        ? set_active('cari_dosen')
+        : set_active(['dashboard','v2.dashboard','metronic.dashboard']);
+@endphp
 <div class="menu-item">
-    <a class="menu-link {{ set_active(['dashboard','v2.dashboard','metronic.dashboard']) }}" href="{{ route_metronic('dashboard') }}">
+    <a class="menu-link {{ $dashboardActive }}" href="{{ route_metronic($dashboardRoute) }}">
         <span class="menu-icon"><i class="ki-duotone ki-element-11 fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i></span>
         <span class="menu-title">Dashboard</span>
     </a>
 </div>
-
-@can('dashboard-verifikator')
-    <div class="menu-item">
-        <a class="menu-link {{ set_active('cari_dosen') }}" href="{{ route_metronic('cari_dosen') }}">
-            <span class="menu-icon"><i class="ki-duotone ki-element-11 fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i></span>
-            <span class="menu-title">Dashboard</span>
-        </a>
-    </div>
-@endcan
 
 {{-- Komponen Remunerasi --}}
 @if(auth()->user()->can('read-jabatan-ds') || auth()->user()->can('read-jabatan') || auth()->user()->can('read-jabatan-dt') || auth()->user()->can('read-pegawai') || auth()->user()->can('read-kelompok-rubrik') || auth()->user()->can('read-nilai-ewmp') || auth()->user()->can('read-presensi'))

@@ -30,7 +30,6 @@
                     {{ csrf_field() }} {{ method_field('POST') }}
                     <div class="mb-5">
                         <label class="form-label">Ketik Nama/Nip Dosen</label>
-                        <input type="hidden" name="dosen" id="dosen">
                         <select name="dosen_nip" class="form-select form-select-solid selectDosen" id="dosen_nip" style="width: 100%">
                         </select>
                     </div>
@@ -137,8 +136,5 @@
             },
         });
 
-        $('#dosen_nip').on('select2:select', function (e) {
-            $("#dosen").val(e.params.data.text);
-        });
     </script>
 @endpush

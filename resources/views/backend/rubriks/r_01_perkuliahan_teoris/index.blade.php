@@ -74,7 +74,7 @@
                                             <td class="text-center">{{ $r01perkuliahanteori->nip }}</td>
                                             <td class="text-center">{{ $r01perkuliahanteori->pegawai->nama }}</td>
                                             <td class="text-center">{{ $r01perkuliahanteori->nama_matkul }}</td>
-                                            <td class="text-center">{{ $r01perkuliahanteori->prodiMatkul->nama_prodi }}</td>
+                                            <td class="text-center">{{ $r01perkuliahanteori->prodiMatkul?->nama_prodi ?? '-' }}</td>
                                             <td class="text-center">{{ $r01perkuliahanteori->jumlah_sks }} SKS</td>
                                             <td class="text-center">{{ $r01perkuliahanteori->jumlah_mahasiswa }} Mahasiswa</td>
                                             <td class="text-center">{{ $r01perkuliahanteori->jumlah_tatap_muka ? $r01perkuliahanteori->jumlah_tatap_muka : '-' }}</td>

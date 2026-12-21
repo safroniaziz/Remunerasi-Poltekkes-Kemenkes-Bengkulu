@@ -74,7 +74,7 @@
                                             <td class="text-center">{{ $r02perkuliahanpraktikum->nip }}</td>
                                             <td class="text-center">{{ $r02perkuliahanpraktikum->pegawai->nama }}</td>
                                             <td class="text-center">{{ $r02perkuliahanpraktikum->nama_matkul }}</td>
-                                            <td class="text-center">{{ $r02perkuliahanpraktikum->prodiMatkul->nama_prodi }}</td>
+                                            <td class="text-center">{{ $r02perkuliahanpraktikum->prodiMatkul?->nama_prodi ?? '-' }}</td>
                                             <td class="text-center">{{ $r02perkuliahanpraktikum->jumlah_sks }}</td>
                                             <td class="text-center">{{ $r02perkuliahanpraktikum->jumlah_mahasiswa }}</td>
                                             <td class="text-center">{{ $r02perkuliahanpraktikum->jumlah_tatap_muka ? $r02perkuliahanpraktikum->jumlah_tatap_muka : '-' }}</td>

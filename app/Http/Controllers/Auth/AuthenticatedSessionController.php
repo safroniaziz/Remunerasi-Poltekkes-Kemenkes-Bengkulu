@@ -33,7 +33,7 @@ class AuthenticatedSessionController extends Controller
         if ($user->hasRole('administrator') || $user->hasRole('pimpinan')) {
             return redirect()->route('v2.dashboard');
         } elseif ($user->hasRole('verifikator') || $user->hasRole('operator')) {
-            return redirect()->route('cari_dosen');
+            return redirect()->route('v2.cari_dosen');
         } else {
             return redirect(RouteServiceProvider::HOME);
         }

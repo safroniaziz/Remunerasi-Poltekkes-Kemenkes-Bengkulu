@@ -27,7 +27,6 @@
                         <div class="row" style="margin-right:-15px; margin-left:-15px;">
                             <div class="col-md-12 form-group">
                                 <label for="">Ketik Nama/Nip Dosen</label>
-                                <input type="hidden" name="dosen" id="dosen">
                                 <select name="dosen_nip" class="form-control selectDosen" id="dosen_nip" style="width: 100%">
                                 </select>
                             </div>
@@ -139,9 +138,5 @@
             },
         });
 
-        $('#dosen_nip').on('select2:select', function (e) {
-            console.log(e.params.data.text);
-            $("#dosen").val(e.params.data.text);
-        });
     </script>
 @endpush

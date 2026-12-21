@@ -32,44 +32,69 @@ class SessionController extends Controller
     }
 
     public function getDataDosen(Request $request){
-        $keyword = $request->keyword;
-        $prodis = Prodi::where('verifikator_nip',Auth::user()->pegawai_nip)->get();
-        $prodiIds = $prodis->pluck('id_prodi')->toArray();
-        $dataDosen = Pegawai::whereIn('id_prodi_homebase', $prodiIds)
-                            ->where(function($query) use ($keyword) {
-                                $query->where('nip', 'LIKE', '%' . $keyword . '%')
-                                    ->orWhere('nama', 'LIKE', '%' . $keyword . '%');
-                            })
-                            ->get();
-        return $dataDosen;
+        if (!Gate::allows('dashboard-verifikator')) {
+            abort(403);
+        }
+        $keyword  = (string) $request->keyword;
+        $prodiIds = Prodi::where('verifikator_nip', Auth::user()->pegawai_nip)
+            ->pluck('id_prodi')
+            ->toArray();
+
+        if (empty($prodiIds)) {
+            return [];
+        }
+
+        return Pegawai::whereIn('id_prodi_homebase', $prodiIds)
+            ->where(function ($query) use ($keyword) {
+                $query->where('nip', 'LIKE', '%' . $keyword . '%')
+                    ->orWhere('nama', 'LIKE', '%' . $keyword . '%');
+            })
+            ->limit(50)
+            ->get(['nip', 'nama']);
     }
 
     public function cari(Request $request){
-        $rules = [
-            'dosen'                     =>  'required',
-        ];
-        $text = [
-            'dosen.required'              => 'Silahkan cari nama/nip dosen terlebih dahulu',
-        ];
-
-        $validasi = Validator::make($request->all(), $rules, $text);
-        if ($validasi->fails()) {
-            $error = array(
-                'message' => 'Ooopps, '.$validasi->errors()->first(),
-                'alert-type' => 'error'
-            );
-            return redirect_metronic('cari_dosen')->with($error);
+        if (!Gate::allows('dashboard-verifikator')) {
+            abort(403);
         }
 
-        $dosen = Pegawai::where('nip',$request->dosen_nip)->first();
-        $request->session()->put('nama_dosen',$dosen->nama);
-        $request->session()->put('nip_dosen',$dosen->nip);
-        $request->session()->put('jurusan',$dosen->jurusan);
+        $validasi = Validator::make($request->all(), [
+            'dosen_nip' => 'required|string|max:20',
+        ], [
+            'dosen_nip.required' => 'Silahkan cari nama/nip dosen terlebih dahulu',
+        ]);
 
-        $success = array(
-            'message' => 'Berhasil, data dosen berhasil ditemukan',
-            'alert-type' => 'success'
-        );
-        return redirect_metronic('cari_dosen')->with($success);
+        if ($validasi->fails()) {
+            return redirect_metronic('cari_dosen')->with([
+                'message'    => 'Ooopps, ' . $validasi->errors()->first(),
+                'alert-type' => 'error',
+            ]);
+        }
+
+        // Pastikan dosen yg dipilih memang di prodi yg di-verifikasi user ini
+        // (cegah user manual kirim NIP dosen prodi lain).
+        $prodiIds = Prodi::where('verifikator_nip', Auth::user()->pegawai_nip)
+            ->pluck('id_prodi')
+            ->toArray();
+
+        $dosen = Pegawai::where('nip', $request->dosen_nip)
+            ->whereIn('id_prodi_homebase', $prodiIds)
+            ->first();
+
+        if (!$dosen) {
+            return redirect_metronic('cari_dosen')->with([
+                'message'    => 'Ooopps, dosen tidak ditemukan atau bukan di prodi Anda',
+                'alert-type' => 'error',
+            ]);
+        }
+
+        $request->session()->put('nama_dosen', $dosen->nama);
+        $request->session()->put('nip_dosen', $dosen->nip);
+        $request->session()->put('jurusan', $dosen->jurusan);
+
+        return redirect_metronic('cari_dosen')->with([
+            'message'    => 'Berhasil, data dosen berhasil ditemukan',
+            'alert-type' => 'success',
+        ]);
     }
 }
