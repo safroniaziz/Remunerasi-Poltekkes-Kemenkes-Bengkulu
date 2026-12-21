@@ -16,3 +16,8 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+.DS_Store
+
+# Siakad API client credentials (JANGAN commit)
+/client-api-siakad-2026/config.php
+/client-api-siakad-2026/config_callback.php
