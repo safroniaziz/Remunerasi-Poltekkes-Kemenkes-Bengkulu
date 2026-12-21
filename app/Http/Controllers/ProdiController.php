@@ -9,7 +9,6 @@ use App\Services\Siakad\SiakadClient;
 use App\Services\Siakad\SiakadException;
 use App\Services\Siakad\SiakadSyncLock;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -61,23 +60,26 @@ class ProdiController extends Controller
                 ]);
             }
 
-            DB::transaction(function () use ($prodiList) {
-                foreach ($prodiList as $prodi) {
-                    DB::table('prodis')->updateOrInsert(
-                        ['id_prodi' => $prodi['id_prodi']],
-                        [
-                            'id_prodi'           => $prodi['id_prodi'],
-                            'kdjen'              => $prodi['kdjen'],
-                            'kdpst'              => $prodi['kdpst'],
-                            'nama_jenjang'       => $prodi['nama_jenjang'],
-                            'nama_prodi'         => $prodi['nama_prodi'],
-                            'nama_lengkap_prodi' => $prodi['nmprodi'],
-                            'kodefak'            => $prodi['kodefak'],
-                            'nmfak'              => $prodi['nmfak'],
-                        ]
-                    );
-                }
-            });
+            // Batch upsert: 1 query SQL untuk semua prodi, bukan loop per-item.
+            $now  = now();
+            $rows = array_map(fn ($prodi) => [
+                'id_prodi'           => $prodi['id_prodi'],
+                'kdjen'              => $prodi['kdjen'],
+                'kdpst'              => $prodi['kdpst'],
+                'nama_jenjang'       => $prodi['nama_jenjang'],
+                'nama_prodi'         => $prodi['nama_prodi'],
+                'nama_lengkap_prodi' => $prodi['nmprodi'],
+                'kodefak'            => $prodi['kodefak'],
+                'nmfak'              => $prodi['nmfak'],
+                'created_at'         => $now,
+                'updated_at'         => $now,
+            ], $prodiList);
+
+            Prodi::upsert(
+                $rows,
+                uniqueBy: ['id_prodi'],
+                update:   ['kdjen', 'kdpst', 'nama_jenjang', 'nama_prodi', 'nama_lengkap_prodi', 'kodefak', 'nmfak', 'updated_at'],
+            );
 
             activity()
                 ->causedBy(auth()->user()->id)

@@ -291,41 +291,20 @@ class R02DosenPerkuliahanPraktikumController extends Controller
             ];
         }
 
-        $res = '';
-        $no  = 1;
-        if (!empty($kelasList)) {
-            // Prefetch semua kelas yg sudah tersimpan untuk dosen+periode ini
-            // dalam satu query, hindari N+1.
-            $idKlsList = array_column($kelasList, 'id_kls');
-            $existing  = R02PerkuliahanPraktikum::where('periode_id', $this->periode->id)
-                ->where('nip', $nipDosen)
-                ->whereIn('kode_kelas', $idKlsList)
-                ->pluck('kode_kelas')
-                ->flip();
-
-            foreach ($kelasList as $value) {
-                $alreadySaved = isset($existing[$value['id_kls']]);
-                $statusDisabled = $alreadySaved ? 'disabled' : '';
-                $class          = $alreadySaved ? 'class="bg-success"' : '';
-
-                $res .=
-                '<tr ' . $class . '>
-                    <td><input type="checkbox" name="id_kelas[]" value="' . e($value['id_kls']) . '" ' . $statusDisabled . '></td>
-                    <td>' . $no++ . '</td>
-                    <td>' . e($value['nama_mk']) . '</td>
-                    <td>' . e($value['jml_peserta']) . '</td>
-                    <td>' . e($value['kdpst']) . '</td>
-                    <td>' . e($value['kdjen']) . '</td>
-                    <td>' . e($value['semester']) . '</td>
-                    <td>' . e($value['sks_mk_info']['praktikum'] ?? '-') . '</td>
-                </tr>';
-            }
-        } else {
-            $res = '<tr><td colspan="8" class="text-danger text-center">Data Kosong</td></tr>';
-        }
+        // Prefetch kelas yg sudah tersimpan (hindari N+1 di partial).
+        $idKlsList = array_column($kelasList, 'id_kls');
+        $existing  = R02PerkuliahanPraktikum::where('periode_id', $this->periode->id)
+            ->where('nip', $nipDosen)
+            ->whereIn('kode_kelas', $idKlsList)
+            ->pluck('kode_kelas')
+            ->flip();
 
         return [
-            'res'         => $res,
+            'res' => view('backend.dosen.rubriks._siakad_kelas_rows', [
+                'kelasList' => $kelasList,
+                'existing'  => $existing,
+                'sksField'  => 'praktikum',
+            ])->render(),
             'kodeProdi'   => $kodeProdi,
             'kodeJenjang' => $kodeJenjang,
         ];

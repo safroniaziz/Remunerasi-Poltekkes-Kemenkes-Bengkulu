@@ -294,6 +294,20 @@ class SiakadClient
     }
 
     /**
+     * Resolve token oAuth2 SIAKAD jadi data user (NIP, nama, dll).
+     * Dipanggil di callback oAuth setelah user login via widget SIAKAD.
+     *
+     * @return array {kode: string, name: string, nametitle: string, gelar: string, nidn: string}
+     */
+    public function resolveOAuthToken(string $token): array
+    {
+        return $this->call([
+            'action' => 'oAuthToken',
+            'token'  => $token,
+        ]);
+    }
+
+    /**
      * Ambil presensi peserta per pertemuan.
      *
      * @param  string|array $idKls       ID kelas atau array
