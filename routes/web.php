@@ -13,6 +13,7 @@ use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JabatanDsController;
 use App\Http\Controllers\JabatanDtController;
+use App\Http\Controllers\JabatanFungsionalController;
 use App\Http\Controllers\NilaiEwmpController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\PermissionController;
@@ -121,6 +122,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::redirect('/home', '/v2/dashboard', 301);
         Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
+        Route::controller(ProdiController::class)->group(function () {
+            Route::get('/data_program_studi', 'index')->name('prodi');
+            Route::get('/data_program_studi/generate', 'generate')->name('prodi.generate');
+            Route::get('/data_program_studi/{prodi:id_prodi}/data_dosen', 'dataDosen')->name('prodi.dosens');
+            Route::get('/data_program_studi/{prodi:id_prodi}/data_verifikator', 'dataVerifikator')->name('prodi.verifikator');
+            Route::patch('/data_program_studi/{prodi:id_prodi}/verifikator_store', 'verifikatorStore')->name('prodi.verifikator_store');
+        });
+
         Route::controller(PegawaiController::class)->group(function () {
             Route::get('/manajemen_data_dosen', 'index')->name('dosen');
             Route::get('/manajemen_data_dosen/create', 'create')->name('dosen.create');
@@ -170,6 +179,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/manajemen_jabatan_ds/{jabatands:slug}/edit', 'edit')->name('jabatan_ds.edit');
             Route::patch('/manajemen_jabatan_ds/{jabatands:slug}/update', 'update')->name('jabatan_ds.update');
             Route::delete('/manajemen_jabatan_ds/{jabatands}/delete', 'delete')->name('jabatan_ds.delete');
+        });
+
+        Route::controller(JabatanFungsionalController::class)->group(function () {
+            Route::get('/manajemen_jabatan_fungsional', 'index')->name('jabatan_fungsional');
+            Route::get('/manajemen_jabatan_fungsional/create', 'create')->name('jabatan_fungsional.create');
+            Route::post('/manajemen_jabatan_fungsional', 'store')->name('jabatan_fungsional.store');
+            Route::get('/manajemen_jabatan_fungsional/{jabatanfungsional:slug}/edit', 'edit')->name('jabatan_fungsional.edit');
+            Route::patch('/manajemen_jabatan_fungsional/{jabatanfungsional:slug}/update', 'update')->name('jabatan_fungsional.update');
+            Route::patch('/manajemen_jabatan_fungsional/{jabatanfungsional}/set_active', 'setActive')->name('jabatan_fungsional.set_active');
+            Route::patch('/manajemen_jabatan_fungsional/{jabatanfungsional}/set_nonactive', 'setNonActive')->name('jabatan_fungsional.set_nonactive');
+            Route::delete('/manajemen_jabatan_fungsional/{jabatanfungsional}/delete', 'delete')->name('jabatan_fungsional.delete');
+        });
+
+        Route::controller(UserController::class)->group(function () {
+            Route::get('/manajemen_user', 'index')->name('manajemen_data_user');
+            Route::post('/manajemen_user', 'store')->name('manajemen_data_user.store');
+            Route::get('/manajemen_user/{user}/edit', 'edit')->name('manajemen_data_user.edit');
+            Route::patch('/manajemen_user/{user}/update', 'update')->name('manajemen_data_user.update');
+            Route::patch('/manajemen_user/{user}/active', 'active')->name('manajemen_data_user.active');
+            Route::patch('/manajemen_user/{user}/nonactive', 'nonactive')->name('manajemen_data_user.nonactive');
+            Route::delete('/manajemen_user/{user}/delete', 'delete')->name('manajemen_data_user.delete');
         });
 
         Route::any('/{path}', function (\Illuminate\Http\Request $request, $path) {
@@ -361,20 +391,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     // End Of Data Master Route
 
-    // Pesan & Pengumuman Route
-    Route::controller(PesanController::class)->group(function () {
-        Route::get('/manajemen_data_periode', 'index')->name('periode_penilaian');
-        Route::get('/manajemen_data_periode/create', 'create')->name('periode_penilaian.create');
-        Route::post('/manajemen_data_periode', 'store')->name('periode_penilaian.store');
-        Route::patch('/manajemen_data_periode/{periode}/set_active', 'setActive')->name('periode_penilaian.set_active');
-        Route::patch('/manajemen_data_periode/{periode}/set_nonactive', 'setnonActive')->name('periode_penilaian.set_nonactive');
-        Route::get('/manajemen_data_periode/{periode}/edit', 'edit')->name('periode_penilaian.edit');
-        Route::patch('/manajemen_data_periode/update', 'update')->name('periode_penilaian.update');
-        Route::delete('/manajemen_data_periode/{periode}/delete', 'delete')->name('periode_penilaian.delete');
-    });
-    // End Of Pesan & Pengumuman Route
-
-    // Pengaturan/Setting Route
+    // Pengaturan/Setting Route (PesanController block dihapus — dead code duplikat)
     Route::controller(PeriodeController::class)->group(function () {
         Route::get('/manajemen_data_periode', 'index')->name('periode_penilaian');
         Route::get('/manajemen_data_periode/create', 'create')->name('periode_penilaian.create');

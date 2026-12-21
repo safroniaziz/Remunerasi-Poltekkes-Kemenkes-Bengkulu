@@ -1,9 +1,9 @@
 <?php 
 $parameter = array(
 	'action'=>'matakuliah',
-	'thsms'=>'20222',	// Tahun Akademik (5 digit angka)
-	'kdjen'=>'D',		// Kode Jenjang 
-	'kdpst'=>'39304',		// Kode Prodi
+	'thsms'=>'20262',	// Tahun Akademik (5 digit angka)
+	'kdjen'=>'D',		// Kode Jenjang
+	'kdpst'=>'14301',		// Kode Prodi (14301 = STr Keperawatan)
 	'kdkmk'=>'',		// Search Kode MK (Optional) | can string or array (Optional)
 	'id_mk'=>'',		// search ID MK Perkuliahan | can string or array (Optional)
 	'search'=>'',		// Search Kode Mata Kuliah / Nama Mata Kuliah Sesuai (Optional)

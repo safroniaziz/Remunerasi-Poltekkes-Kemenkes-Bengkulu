@@ -6,13 +6,18 @@ use App\Models\Prodi;
 use App\Models\Pegawai;
 use App\Models\JabatanDs;
 use App\Models\JabatanDt;
+use App\Services\Siakad\SiakadClient;
+use App\Services\Siakad\SiakadException;
+use App\Services\Siakad\SiakadSyncLock;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\PangkatGolongan;
 use Illuminate\Validation\Rule;
 use App\Models\RiwayatJabatanDt;
 use App\Models\JabatanFungsional;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use App\Models\RiwayatJabatanFungsional;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -41,126 +46,99 @@ class PegawaiController extends Controller
         ]);
     }
 
-    public function generateSiakad(){
-        require_once app_path('Helpers/api/curl.api.php');
-        require_once app_path('Helpers/api/config.php');
+    /**
+     * Mapping nama homebase (prodi) ke slug jurusan internal.
+     * Case-insensitive, pakai substring match.
+     */
+    private const JURUSAN_MAP = [
+        'promosi'     => 'promosi_kesehatan',
+        'lingkungan'  => 'kesehatan_lingkungan',
+        'keperawatan' => 'keperawatan',
+        'kebidanan'   => 'kebidanan',
+        'gizi'        => 'gizi',
+        'analis'      => 'analis_kesehatan',
+        'sanitasi'    => 'sanitasi',
+        'farmasi'     => 'farmasi',
+        'teknologi'   => 'teknologi_laboratorium_medis',
+    ];
 
-        $limit = 30; // Jumlah data yang ingin Anda ambil setiap kali load
-        $offset = 0;
-        $responses = array();
+    private function mapHomebaseToJurusan(?string $homebase): ?string
+    {
+        if (empty($homebase)) {
+            return null;
+        }
+        $homebase = strtolower($homebase);
+        foreach (self::JURUSAN_MAP as $keyword => $jurusan) {
+            if (str_contains($homebase, $keyword)) {
+                return $jurusan;
+            }
+        }
+        return null;
+    }
 
-        $totalData = 0;
-
-        // Mendapatkan total data dari API
-        $parameter = array(
-            'action' => 'dosen',
-            'code' => '',
-            'search' => '',
-            'offset' => $offset,
-            'offset' => 0, // Gunakan limit 1 untuk mendapatkan total data saja
-            'limit' => 30, // Gunakan limit 1 untuk mendapatkan total data saja
-        );
-
-        $hashed_string = ApiEncController::encrypt(
-            $parameter,
-            $config['client_id'],
-            $config['version'],
-            $config['secret_key']
-        );
-
-        $data = array(
-            'client_id' => $config['client_id'],
-            'data' => $hashed_string,
-        );
-
-        $response = _curl_api($config['url'], json_encode($data));
-
-        $response_array = json_decode($response, true);
-        if (!empty($response_array) && !empty($response_array['params']['total'])) {
-            $totalData = $response_array['params']['total'];
-        } else {
-            $notification = array(
-                'message' => 'Ooooppss, Sinkronisasi gagal, coba beberapa saat lagi',
-                'alert-type' => 'error'
-            );
-            return redirect_metronic('dosen')->with($notification);
+    public function generateSiakad(SiakadClient $siakad){
+        $lock = SiakadSyncLock::acquire('dosen');
+        if (!$lock) {
+            return redirect_metronic('dosen')->with([
+                'message'    => 'Sinkronisasi sedang berjalan oleh user lain, coba beberapa saat lagi',
+                'alert-type' => 'error',
+            ]);
         }
 
-        // Hitung total chunks yang dibutuhkan berdasarkan total data dan limit
-        $totalChunks = ceil($totalData / $limit);
+        $totalSynced = 0;
 
-        for ($chunk = 0; $chunk < $totalChunks; $chunk++) {
-            $parameter['offset'] = $offset;
-            $parameter['limit'] = $limit;
+        try {
+            try {
+                foreach ($siakad->iterateAllDosen(chunk: 30) as $batch) {
+                    DB::transaction(function () use ($batch, &$totalSynced) {
+                        foreach ($batch as $pegawaiData) {
+                            $nama = $pegawaiData['nametitle'] ?? $pegawaiData['nama'] ?? '';
+                            if (empty($pegawaiData['nodos']) || empty($nama)) {
+                                return; // skip row invalid
+                            }
 
-            $hashed_string = ApiEncController::encrypt(
-                $parameter,
-                $config['client_id'],
-                $config['version'],
-                $config['secret_key']
-            );
-
-            $data = array(
-                'client_id' => $config['client_id'],
-                'data' => $hashed_string,
-            );
-
-            $response = _curl_api($config['url'], json_encode($data));
-
-            // Ubah respons menjadi array
-            $response_array = json_decode($response, true);
-
-            // Cek jika ada data yang diterima dari API
-            if (!empty($response_array) && isset($response_array['data']) && count($response_array['data']) > 0) {
-                foreach ($response_array['data'] as $pegawaiData) {
-                    $homebase = strtolower($pegawaiData['homebase']);
-                    $jurusan = null;
-
-                    if (strpos($homebase, 'promosi') !== false) {
-                        $jurusan = 'promosi_kesehatan';
-                    } elseif (strpos($homebase, 'lingkungan') !== false) {
-                        $jurusan = 'kesehatan_lingkungan';
-                    } elseif (strpos($homebase, 'keperawatan') !== false) {
-                        $jurusan = 'keperawatan';
-                    } elseif (strpos($homebase, 'kebidanan') !== false) {
-                        $jurusan = 'kebidanan';
-                    } elseif (strpos($homebase, 'gizi') !== false) {
-                        $jurusan = 'gizi';
-                    } elseif (strpos($homebase, 'analis') !== false) {
-                        $jurusan = 'analis_kesehatan';
-                    } elseif (strpos($homebase, 'sanitasi') !== false) {
-                        $jurusan = 'sanitasi';
-                    } elseif (strpos($homebase, 'farmasi') !== false) {
-                        $jurusan = 'farmasi';
-                    } elseif (strpos($homebase, 'teknologi') !== false) {
-                        $jurusan = 'teknologi_laboratorium_medis';
-                    }
-                    Pegawai::updateOrCreate(['nip' => $pegawaiData['nodos']], [
-                        'nip'   =>  $pegawaiData['nodos'],
-                        'nidn' => $pegawaiData['nidn'],
-                        'nama' => $pegawaiData['nametitle'],
-                        'slug' => Str::slug($pegawaiData['nametitle']),
-                        'id_prodi_homebase'  =>  $pegawaiData['id_prodi_homebase'] ? $pegawaiData['id_prodi_homebase'] : null,
-                        'jurusan' => $jurusan,
-                    ]);
+                            Pegawai::updateOrCreate(
+                                ['nip' => $pegawaiData['nodos']],
+                                [
+                                    'nip'               => $pegawaiData['nodos'],
+                                    'nidn'              => $pegawaiData['nidn'] ?? null,
+                                    'nama'              => $nama,
+                                    'slug'              => Str::slug($nama),
+                                    'id_prodi_homebase' => $pegawaiData['id_prodi_homebase'] ?: null,
+                                    'jurusan'           => $this->mapHomebaseToJurusan($pegawaiData['homebase'] ?? null),
+                                ]
+                            );
+                            $totalSynced++;
+                        }
+                    });
                 }
-            } else {
-                // Tidak ada data lagi, keluar dari loop
-                break;
+            } catch (SiakadException $e) {
+                Log::warning('Sinkronisasi dosen gagal', ['error' => $e->getMessage()]);
+                return redirect_metronic('dosen')->with([
+                    'message'    => 'Ooooppss, Sinkronisasi gagal: ' . $e->getMessage(),
+                    'alert-type' => 'error',
+                ]);
             }
 
-            // Update offset untuk mendapatkan data selanjutnya
-            $offset += $limit;
+            if ($totalSynced === 0) {
+                return redirect_metronic('dosen')->with([
+                    'message'    => 'Ooooppss, tidak ada data dosen dari SIAKAD',
+                    'alert-type' => 'error',
+                ]);
+            }
+
+            activity()
+                ->causedBy(auth()->user()->id)
+                ->event('create')
+                ->log(auth()->user()->nama_user . ' has click the Generate Siakad value page.');
+
+            return redirect_metronic('dosen')->with([
+                'message'    => "Yeay, sinkronisasi data dosen dari siakad berhasil ({$totalSynced} dosen)",
+                'alert-type' => 'success',
+            ]);
+        } finally {
+            $lock->release();
         }
-        activity()
-        ->causedBy(auth()->user()->id)
-        ->event('create')
-        ->log(auth()->user()->nama_user . ' has click the Generate Siakad value page.');
-        $notification = array(
-            'message' => 'Yeay, sinkronisasi data dosen dari siakad berhasil',
-            'alert-type' => 'success'
-        );
-        return redirect_metronic('dosen')->with($notification);
     }
 
     public function create(){
@@ -317,7 +295,7 @@ class PegawaiController extends Controller
             'is_serdos'             =>  $request->is_serdos == 'ya' ? 1 : 0,
             'no_sertifikat_serdos'  =>  $request->no_sertifikat_serdos,
             'id_prodi_homebase'      =>  $request->id_prodi_homebase,
-            'is_active'             =>  1,
+            'is_active'             =>  $request->has('is_active') ? (int) $request->is_active : $pegawai->is_active,
         ]);
         $newData = $pegawai->toArray();
 

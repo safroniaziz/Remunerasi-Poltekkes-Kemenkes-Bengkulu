@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Pegawai;
 use App\Models\Prodi;
 use App\Models\User;
+use App\Services\Siakad\SiakadClient;
+use App\Services\Siakad\SiakadException;
+use App\Services\Siakad\SiakadSyncLock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -26,66 +30,66 @@ class ProdiController extends Controller
         ]);
     }
 
-    public function generate(){
+    public function generate(SiakadClient $siakad){
         if (!Gate::allows('generate-prodi')) {
             abort(403);
         }
-        require_once app_path('Helpers/api/curl.api.php');
-        require_once app_path('Helpers/api/config.php');
 
-        $parameter = array(
-            'action'=>'prodi',
-        );
+        $lock = SiakadSyncLock::acquire('prodi');
+        if (!$lock) {
+            return redirect_metronic('prodi')->with([
+                'message'    => 'Sinkronisasi sedang berjalan oleh user lain, coba beberapa saat lagi',
+                'alert-type' => 'error',
+            ]);
+        }
 
-        $hashed_string = ApiEncController::encrypt(
-            $parameter,
-            $config['client_id'],
-            $config['version'],
-            $config['secret_key']
-        );
-        $data = array(
-            'client_id' => $config['client_id'],
-            'data' => $hashed_string,
-        );
-
-        $response = _curl_api($config['url'], json_encode($data));
-        $response_array = json_decode($response, true);
-        $prodis = array();
-        if (isset($response_array['data']) && is_array($response_array['data'])) {
-            foreach ($response_array['data'] as $prodi) {
-                $prodis[$prodi['id_prodi']] = array(
-                    'id_prodi'              => $prodi['id_prodi'],
-                    'kdjen'                 =>  $prodi['kdjen'],
-                    'kdpst'                 =>  $prodi['kdpst'],
-                    'nama_jenjang'          =>  $prodi['nama_jenjang'],
-                    'nama_prodi'            =>  $prodi['nama_prodi'],
-                    'nama_lengkap_prodi'    =>  $prodi['nmprodi'],
-                    'kodefak'               =>  $prodi['kodefak'],
-                    'nmfak'               =>  $prodi['nmfak'],
-                );
+        try {
+            try {
+                $prodiList = $siakad->getProdi();
+            } catch (SiakadException $e) {
+                Log::warning('Sinkronisasi prodi gagal', ['error' => $e->getMessage()]);
+                return redirect_metronic('prodi')->with([
+                    'message'    => 'Ooooppss, Sinkronisasi gagal: ' . $e->getMessage(),
+                    'alert-type' => 'error',
+                ]);
             }
-            foreach ($prodis as $id_prodi => $data) {
-                DB::table('prodis')
-                    ->updateOrInsert(
-                        ['id_prodi' => $id_prodi],
-                        $data
+
+            if (!is_array($prodiList) || empty($prodiList)) {
+                return redirect_metronic('prodi')->with([
+                    'message'    => 'Ooooppss, data prodi kosong dari SIAKAD',
+                    'alert-type' => 'error',
+                ]);
+            }
+
+            DB::transaction(function () use ($prodiList) {
+                foreach ($prodiList as $prodi) {
+                    DB::table('prodis')->updateOrInsert(
+                        ['id_prodi' => $prodi['id_prodi']],
+                        [
+                            'id_prodi'           => $prodi['id_prodi'],
+                            'kdjen'              => $prodi['kdjen'],
+                            'kdpst'              => $prodi['kdpst'],
+                            'nama_jenjang'       => $prodi['nama_jenjang'],
+                            'nama_prodi'         => $prodi['nama_prodi'],
+                            'nama_lengkap_prodi' => $prodi['nmprodi'],
+                            'kodefak'            => $prodi['kodefak'],
+                            'nmfak'              => $prodi['nmfak'],
+                        ]
                     );
-            }
+                }
+            });
+
             activity()
-            ->causedBy(auth()->user()->id)
-            ->event('created')
-            ->log(auth()->user()->nama_user . ' has Click the Generate Program Studi value page.');
-            $notification = array(
-                'message' => 'Yeayy, Sinkronisasi Program Studi Dari Siakad Berhasil',
-                'alert-type' => 'success'
-            );
-            return redirect_metronic('prodi')->with($notification);
-        }else {
-            $notification = array(
-                'message' => 'Ooooppss, Sinkronisasi gagal, coba beberapa saat lagi',
-                'alert-type' => 'error'
-            );
-            return redirect_metronic('prodi')->with($notification);
+                ->causedBy(auth()->user()->id)
+                ->event('created')
+                ->log(auth()->user()->nama_user . ' has Click the Generate Program Studi value page.');
+
+            return redirect_metronic('prodi')->with([
+                'message'    => 'Yeayy, Sinkronisasi Program Studi Dari Siakad Berhasil (' . count($prodiList) . ' prodi)',
+                'alert-type' => 'success',
+            ]);
+        } finally {
+            $lock->release();
         }
     }
 

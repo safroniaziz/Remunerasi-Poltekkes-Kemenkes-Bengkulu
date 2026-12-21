@@ -1,8 +1,8 @@
 <?php 
 $parameter = array(
 	'action'=>'pesertakuliah',
-	'thsms'=>'20222',
-	'id_kls'=>'20222D3930427-16LLUC621',	
+	'thsms'=>'20261',
+	'id_kls'=>'GANTI_ID_KLS',	// ambil dari response kelasperkuliahan
 	'search'=>'',					// Search NIM / Nama Sesuai (Optional)
 );
 

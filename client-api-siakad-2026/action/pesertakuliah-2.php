@@ -1,19 +1,19 @@
 <?php 
 $parameter = array(
 	'action'=>'pesertakuliah',
-	'thsms'=>'20222',				
-		// Tahun Akademik (5 digit angka) (Wajib)
-	'id_kls'=>array('20222D3930427-16LLUC621','20222D3930427-16LLUB613'),	
-		// ID Kelas Perkuliahan | can string or array (Wajib)
+	'thsms'=>'20261',
+		// Tahun Akademik (5 digit angka) (Wajib) - update sesuai thsms aktif
+	'id_kls'=>array('GANTI_ID_KLS_1','GANTI_ID_KLS_2'),
+		// ID Kelas Perkuliahan | can string or array (Wajib) - ambil dari response kelasperkuliahan
 	'search'=>'',					
 		// Search NIM / Nama Sesuai (Optional)
 );
 
-$hashed_string = ApiEnc::encrypt(
-	$parameter,
+$hashed_string = aes_encrypt(
+	json_encode($parameter),
 	$config['client_id'],
 	$config['version'],
-	$config['secret_key']
+	$config['secret_key'],
 );
 $data = array(
 	'client_id' => $config['client_id'],

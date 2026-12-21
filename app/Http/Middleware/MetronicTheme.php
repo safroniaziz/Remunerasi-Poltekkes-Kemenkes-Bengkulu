@@ -20,8 +20,6 @@ class MetronicTheme
     {
         self::$active = true;
 
-        session()->reflash();
-
         /** @var FileViewFinder $finder */
         $finder = View::getFinder();
         $finder->prependLocation(resource_path('views/metronic_theme'));

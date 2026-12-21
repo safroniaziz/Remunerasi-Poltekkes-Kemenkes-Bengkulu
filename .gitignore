@@ -17,6 +17,7 @@ yarn-error.log
 /.idea
 /.vscode
 .DS_Store
+.history/
 
 # Siakad API client credentials (JANGAN commit)
 /client-api-siakad-2026/config.php

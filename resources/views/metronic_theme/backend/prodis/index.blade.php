@@ -14,7 +14,7 @@
     @include('layouts.metronic.partials.sidebar')
 @endsection
 @push('styles')
-    @include('backend/prodis._loader')
+    @include('metronic_theme/backend/partials/_loader')
 @endpush
 @include('layouts.metronic.partials.datatables-assets')
 @section('content')

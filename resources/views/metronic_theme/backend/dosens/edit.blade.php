@@ -102,6 +102,13 @@
                             <label class="form-label">Nomor Sertifikat Serdos</label>
                             <input type="text" class="form-control form-control-solid" value="{{ $pegawai->no_sertifikat_serdos }}" name="no_sertifikat_serdos">
                         </div>
+                        <div class="col-md-6">
+                            <label for="is_active" class="form-label required">Status Dosen</label>
+                            <select name="is_active" class="form-select form-select-solid" id="is_active">
+                                <option value="1" {{ $pegawai->is_active == 1 ? 'selected' : '' }}>Aktif</option>
+                                <option value="0" {{ $pegawai->is_active == 0 ? 'selected' : '' }}>Nonaktif</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="d-flex justify-content-end gap-3 mt-10">

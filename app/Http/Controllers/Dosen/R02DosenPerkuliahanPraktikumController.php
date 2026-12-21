@@ -6,11 +6,16 @@ use App\Models\Prodi;
 use App\Models\Pegawai;
 use App\Models\Periode;
 use App\Models\NilaiEwmp;
+use App\Services\Siakad\SiakadClient;
+use App\Services\Siakad\SiakadException;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\R02PerkuliahanPraktikum;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use App\Http\Controllers\ApiEncController;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 
@@ -29,7 +34,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
     public function index(){
         $dataProdis = Prodi::all();
         $pegawais = Pegawai::all();
-         $r02perkuliahanpraktikum = R02PerkuliahanPraktikum::where('nip',$_SESSION['data']['kode'])
+         $r02perkuliahanpraktikum = R02PerkuliahanPraktikum::where('nip',Auth::user()?->pegawai_nip)
                                                     ->where('periode_id',$this->periode->id)
                                                     ->orderBy('created_at','desc')->get();
 
@@ -72,8 +77,8 @@ class R02DosenPerkuliahanPraktikumController extends Controller
         $point = (($request->jumlah_tatap_muka/16)*($request->jumlah_mahasiswa/40))* $this->nilai_ewmp->ewmp*$request->jumlah_sks;
         $simpan = R02PerkuliahanPraktikum::create([
             'periode_id'        =>  $this->periode->id,
-            // 'nip'               =>  $_SESSION['data']['kode'],
-            'nip'=>$_SESSION['data']['kode'],	// optional by dosen
+            // 'nip'               =>  Auth::user()?->pegawai_nip,
+            'nip'=>Auth::user()?->pegawai_nip,	// optional by dosen
             'kode_kelas'       =>  $request->kode_kelas,
             'nama_matkul'       =>  $request->nama_matkul,
             'jumlah_sks'        =>  $request->jumlah_sks,
@@ -87,7 +92,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
 
         ]);
 
-        $dosen = Pegawai::where('nip',$_SESSION['data']['kode'])->first();
+        $dosen = Pegawai::where('nip',Auth::user()?->pegawai_nip)->first();
 
         if (!empty($dosen)) {
             activity()
@@ -97,7 +102,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
             ->withProperties([
                 'created_fields' => $simpan, // Contoh informasi tambahan
             ])
-            ->log($_SESSION['data']['nama'] . ' has created a new R2 Perkuliahan Praktikum.');
+            ->log(Auth::user()?->nama_user . ' has created a new R2 Perkuliahan Praktikum.');
 
             if ($simpan) {
                 return response()->json([
@@ -156,8 +161,8 @@ class R02DosenPerkuliahanPraktikumController extends Controller
 
         $update = $data->update([
             'periode_id'        =>  $this->periode->id,
-            // 'nip'               =>  $_SESSION['data']['kode'],
-            'nip'=>$_SESSION['data']['kode'],	// optional by dosen
+            // 'nip'               =>  Auth::user()?->pegawai_nip,
+            'nip'=>Auth::user()?->pegawai_nip,	// optional by dosen
             'kode_kelas'       =>  $request->kode_kelas,
             'nama_matkul'       =>  $request->nama_matkul,
             'jumlah_sks'        =>  $request->jumlah_sks,
@@ -172,7 +177,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
 
         $newData = $data->toArray();
 
-        $dosen = Pegawai::where('nip',$_SESSION['data']['kode'])->first();
+        $dosen = Pegawai::where('nip',Auth::user()?->pegawai_nip)->first();
         if (!empty($dosen)) {
         activity()
             ->causedBy($dosen)
@@ -182,7 +187,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
                 'old_data' => $oldData, // Data lama
                 'new_data' => $newData, // Data baru
             ])
-            ->log($_SESSION['data']['nama'] . ' has updated the R2 Perkuliahan Praktikum data.');
+            ->log(Auth::user()?->nama_user . ' has updated the R2 Perkuliahan Praktikum data.');
 
             if ($update) {
                 return response()->json([
@@ -205,7 +210,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
         $oldData = $data->toArray();
         $delete = R02PerkuliahanPraktikum::where('id',$r02perkuliahanpraktikum)->delete();
 
-        $dosen = Pegawai::where('nip',$_SESSION['data']['kode'])->first();
+        $dosen = Pegawai::where('nip',Auth::user()?->pegawai_nip)->first();
 
         if (!empty($dosen)) {
             activity()
@@ -215,7 +220,7 @@ class R02DosenPerkuliahanPraktikumController extends Controller
             ->withProperties([
                 'old_data' => $oldData, // Data lama
             ])
-            ->log($_SESSION['data']['nama'] . ' has deleted the R01 Perkuliahan Teori data.');
+            ->log(Auth::user()?->nama_user . ' has deleted the R01 Perkuliahan Teori data.');
 
             if ($delete) {
                 return response()->json([
@@ -257,185 +262,153 @@ class R02DosenPerkuliahanPraktikumController extends Controller
         return redirect()->back()->with($notification);
     }
 
-    public function siakad(Request $request){
-        require_once app_path('Helpers/api/curl.api.php');
-        require_once app_path('Helpers/api/config.php');
+    public function siakad(Request $request, SiakadClient $siakad){
+        $kodeJenjang = substr((string) $request->kodeProdi, 0, 1);
+        $kodeProdi   = substr((string) $request->kodeProdi, 1);
+        $nipDosen    = Auth::user()?->pegawai_nip;
 
-        $kodeJenjang = substr($request->kodeProdi, 0, 1); // Mengambil karakter pertama
-        $kodePst = substr($request->kodeProdi, 1); // Mengambil sisanya
-        $parameter = array(
-            'action'=>'kelasperkuliahan',
-            'thsms'=>$this->periodeAktif,	// Tahun Akademik (5 digit angka)
-            'kdjen'=>$kodeJenjang,		// Kode Jenjang
-            'kdpst'=>$kodePst,		// Kode Prodi
-            'kdkmk'=>'',
-            'sks_mk'    =>  'praktikum',
-            'nodos' =>  $_SESSION['data']['kode'],		// Search Kode MK (Optional) | can string or array (Optional)
-            'search'=>'',		// Search Kode Mata Kuliah / Nama Mata Kuliah Sesuai (Optional)
-            // 'offset'    =>  30,
-            // 'id_kls'    =>"20222E13451II AKL.1.3.01",
-            'limit'    =>  30,
-            'offset'    =>  0,
-        );
+        try {
+            $kelasList = $siakad->getKelasPerkuliahan(
+                thsms:  $this->periodeAktif,
+                kdjen:  $kodeJenjang,
+                kdpst:  $kodeProdi,
+                nodos:  (string) $nipDosen,
+                sksMk:  'praktikum',
+                limit:  30,
+            );
+        } catch (SiakadException $e) {
+            Log::warning('R02 siakad fetch kelas gagal', ['error' => $e->getMessage()]);
+            return [
+                'res'         => '<tr><td colspan="8" class="text-danger text-center">Gagal ambil data dari SIAKAD: ' . e($e->getMessage()) . '</td></tr>',
+                'kodeProdi'   => $kodeProdi,
+                'kodeJenjang' => $kodeJenjang,
+            ];
+        }
 
-        $hashed_string = ApiEncController::encrypt(
-            $parameter,
-            $config['client_id'],
-            $config['version'],
-            $config['secret_key']
-        );
-        $data = array(
-            'client_id' => $config['client_id'],
-            'data' => $hashed_string,
-        );
+        $res = '';
+        $no  = 1;
+        if (!empty($kelasList)) {
+            // Prefetch semua kelas yg sudah tersimpan untuk dosen+periode ini
+            // dalam satu query, hindari N+1.
+            $idKlsList = array_column($kelasList, 'id_kls');
+            $existing  = R02PerkuliahanPraktikum::where('periode_id', $this->periode->id)
+                ->where('nip', $nipDosen)
+                ->whereIn('kode_kelas', $idKlsList)
+                ->pluck('kode_kelas')
+                ->flip();
 
-        $response = _curl_api($config['url'], json_encode($data));
-        $response_array = json_decode($response, true);
-        $nipDosen = $_SESSION['data']['kode'];
-        $res = ' ';
-        $no = 1;
-        if (count($response_array['data'])>0) {
-            foreach ($response_array['data'] as $value) {
-                $checkData = R02PerkuliahanPraktikum::where('periode_id',$this->periode->id)
-                                                ->where('nip',$nipDosen)
-                                                ->where('kode_kelas',$value['id_kls'])
-                                                ->first();
-                if (!empty($checkData)) {
-                    $statusDisabled = 'disabled';
-                    $class = 'class="bg-success"';
-                } else {
-                    $statusDisabled = '';
-                    $class = '';
-                }
+            foreach ($kelasList as $value) {
+                $alreadySaved = isset($existing[$value['id_kls']]);
+                $statusDisabled = $alreadySaved ? 'disabled' : '';
+                $class          = $alreadySaved ? 'class="bg-success"' : '';
 
                 $res .=
                 '<tr ' . $class . '>
-                    <td><input type="checkbox" name="id_kelas[]" value="' . $value['id_kls'] . '" ' . $statusDisabled . '></td>
+                    <td><input type="checkbox" name="id_kelas[]" value="' . e($value['id_kls']) . '" ' . $statusDisabled . '></td>
                     <td>' . $no++ . '</td>
-                    <td>' . $value['nama_mk'] . '</td>
-                    <td>' . $value['jml_peserta'] . '</td>
-                    <td>' . $value['kdpst'] . '</td>
-                    <td>' . $value['kdjen'] . '</td>
-                    <td>' . $value['semester'] . '</td>
-                    <td>' . $value['sks_mk_info']['praktikum'] . '</td>
+                    <td>' . e($value['nama_mk']) . '</td>
+                    <td>' . e($value['jml_peserta']) . '</td>
+                    <td>' . e($value['kdpst']) . '</td>
+                    <td>' . e($value['kdjen']) . '</td>
+                    <td>' . e($value['semester']) . '</td>
+                    <td>' . e($value['sks_mk_info']['praktikum'] ?? '-') . '</td>
                 </tr>';
             }
-        }
-        else{
+        } else {
             $res = '<tr><td colspan="8" class="text-danger text-center">Data Kosong</td></tr>';
         }
-        $kodeProdi = substr($request->kodeProdi, 1);
-        $kodeJenjang = substr($request->kodeProdi, 0, 1);
 
-        $hasil = [
-            'res'   =>  $res,
-            'kodeProdi' =>  $kodeProdi,
-            'kodeJenjang'   =>  $kodeJenjang,
+        return [
+            'res'         => $res,
+            'kodeProdi'   => $kodeProdi,
+            'kodeJenjang' => $kodeJenjang,
         ];
-
-        return $hasil;
     }
 
-    public function siakadPost(Request $request){
-        require_once app_path('Helpers/api/curl.api.php');
-        require_once app_path('Helpers/api/config.php');
-        $perkuliahan = array();
-        foreach ($request->id_kelas as $id_kelas) {
-            $parameter = array(
-                'action'=>'kelasperkuliahan',
-                'thsms'=>$this->periodeAktif,	// Tahun Akademik (5 digit angka)
-                'kdjen'=>$request->kodeJenjang,		// Kode Jenjang
-                'kdpst'=>$request->kodeProdi,		// Kode Prodi
-                'kdkmk'=>'',
-                'sks_mk'    =>  'praktikum',
-                'search'=>'',		// Search Kode Mata Kuliah / Nama Mata Kuliah Sesuai (Optional)
-                // 'offset'    =>  30,
-                'id_kls'    => $id_kelas,
-                'limit'    =>  30,
-                'offset'    =>  0,
-            );
+    public function siakadPost(Request $request, SiakadClient $siakad){
+        $nipDosen    = Auth::user()?->pegawai_nip;
+        $kodeJenjang = $request->kodeJenjang;
+        $kodeProdi   = $request->kodeProdi;
 
-            $hashed_string = ApiEncController::encrypt(
-                $parameter,
-                $config['client_id'],
-                $config['version'],
-                $config['secret_key']
-            );
-            $data = array(
-                'client_id' => $config['client_id'],
-                'data' => $hashed_string,
-            );
-
-            $response = _curl_api($config['url'], json_encode($data));
-            $response_array = json_decode($response, true);
-
-            $parameter_presensi = array(
-                'action'=>'absensi.get',
-                'thsms'=>$this->periodeAktif,
-                'kdjen'=>$request->kodeJenjang,
-                'kdpst'=>$request->kodeProdi,
-                'id_kls'=>$id_kelas,
-                'nodos'=>$_SESSION['data']['kode'],	// optional by dosen
-                'date1'=>$this->periode->tanggal_awal,	// optional rentang tanggal mulai Y-m-d
-                'date2'=>$this->periode->tanggal_akhir,	// optional rentang tanggal akhir Y-m-d
-                'offset'=>'',		// mulai data dari 0 / 10 (Optional)
-                'limit'=>'',		// batas (Optional)
-            );
-
-            $hashed_string_presensi = ApiEncController::encrypt(
-                $parameter_presensi,
-                $config['client_id'],
-                $config['version'],
-                $config['secret_key']
-            );
-
-            $dataPresensi = array(
-                'client_id' => $config['client_id'],
-                'data' => $hashed_string_presensi,
-            );
-
-            $responsePresensi = _curl_api($config['url'], json_encode($dataPresensi));
-            $response_array_presensi = json_decode($responsePresensi, true);
-            if (count($response_array_presensi['data'])>0) {
-                $presensi = $response_array_presensi['data'][0]['detail'];
-            }else{
-                $presensi = [];
-            }
-            $result = [
-                'kelas' =>  $response_array['data'][0],
-                'presensi' =>  $presensi,
-            ];
-
-            $jumlahSks = $result['kelas']['sks_mk_info']['praktikum'] != null ? $result['kelas']['sks_mk_info']['praktikum'] : 0;
-            $point = ((count($result['presensi'])/16)*($result['kelas']['jml_peserta']/40))* $this->nilai_ewmp->ewmp*$jumlahSks;
-
-            $perkuliahan[]  =   array(
-                'periode_id'    =>  $this->periode->id,
-                'nip'           =>  $_SESSION['data']['kode'],
-                'nama_matkul'   =>  $result['kelas']['nama_mk'],
-                'kode_kelas'   =>  $result['kelas']['id_kls'],
-                'jumlah_sks'   =>  $jumlahSks,
-                'jumlah_mahasiswa'   =>  $result['kelas']['jml_peserta'],
-                // 'jumlah_tatap_muka' =>  $presensi == null ? null : count($result['presensi']),
-                // 'jumlah_tatap_muka'   =>  null,
-                'jumlah_tatap_muka' =>  count($result['presensi']),
-
-                'id_prodi'      =>  $request->kodeJenjang.$request->kodeProdi,
-                'is_bkd'        => 0,
-                'is_verified'   => 0,
-                'sumber_data'   =>  'siakad',
-                'created_at'    =>  now(), // Menggunakan fungsi now() untuk waktu saat ini
-                'updated_at'    =>  now(),
-                'point'         =>  $point,
-                'keterangan'    =>  $request->keterangan,
-            );
+        if (empty($request->id_kelas) || !is_array($request->id_kelas)) {
+            return response()->json(['text' => 'Pilih minimal satu kelas'], 422);
         }
 
-        R02PerkuliahanPraktikum::insert($perkuliahan);
+        $perkuliahan = [];
+        $errors      = [];
+
+        foreach ($request->id_kelas as $idKelas) {
+            try {
+                $kelasResp = $siakad->getKelasPerkuliahan(
+                    thsms:  $this->periodeAktif,
+                    kdjen:  $kodeJenjang,
+                    kdpst:  $kodeProdi,
+                    idKls:  $idKelas,
+                    sksMk:  'praktikum',
+                    limit:  5,
+                );
+                $kelas = $kelasResp[0] ?? null;
+                if (!$kelas) {
+                    $errors[] = "Kelas {$idKelas} tidak ditemukan di SIAKAD";
+                    continue;
+                }
+
+                $absensiResp = $siakad->getAbsensi(
+                    thsms:  $this->periodeAktif,
+                    kdjen:  $kodeJenjang,
+                    kdpst:  $kodeProdi,
+                    idKls:  $idKelas,
+                    nodos:  (string) $nipDosen,
+                    date1:  $this->periode->tanggal_awal,
+                    date2:  $this->periode->tanggal_akhir,
+                );
+                $presensi = $absensiResp[0]['detail'] ?? [];
+            } catch (SiakadException $e) {
+                Log::warning('R02 siakad fetch gagal', ['id_kls' => $idKelas, 'error' => $e->getMessage()]);
+                $errors[] = "Kelas {$idKelas}: {$e->getMessage()}";
+                continue;
+            }
+
+            $jumlahSks  = $kelas['sks_mk_info']['praktikum'] ?? 0;
+            $jumlahTM   = count($presensi);
+            $jmlPeserta = $kelas['jml_peserta'] ?? 0;
+            $point      = (($jumlahTM / 16) * ($jmlPeserta / 40)) * $this->nilai_ewmp->ewmp * $jumlahSks;
+
+            $perkuliahan[] = [
+                'periode_id'        => $this->periode->id,
+                'nip'               => $nipDosen,
+                'nama_matkul'       => $kelas['nama_mk'],
+                'kode_kelas'        => $kelas['id_kls'],
+                'jumlah_sks'        => $jumlahSks,
+                'jumlah_mahasiswa'  => $jmlPeserta,
+                'jumlah_tatap_muka' => $jumlahTM,
+                'id_prodi'          => $kodeJenjang . $kodeProdi,
+                'is_bkd'            => 0,
+                'is_verified'       => 0,
+                'sumber_data'       => 'siakad',
+                'point'             => $point,
+                'created_at'        => now(),
+                'updated_at'        => now(),
+                'keterangan'        => $request->keterangan,
+            ];
+        }
+
+        if (empty($perkuliahan)) {
+            return response()->json([
+                'text' => 'Gagal: tidak ada data valid. ' . implode(' | ', $errors),
+            ], 422);
+        }
+
+        DB::transaction(fn () => R02PerkuliahanPraktikum::insert($perkuliahan));
+
+        $msg = 'Yeay, Data Pengajaran Praktikum Siakad Berhasil Disimpan (' . count($perkuliahan) . ' kelas)';
+        if (!empty($errors)) {
+            $msg .= '. Beberapa gagal: ' . implode(' | ', $errors);
+        }
 
         return response()->json([
-            'text'  =>  'Yeay, Data Pengajaran Praktikum Siakad Berhasil Disimpan',
-            'url'   =>  url('/dosen/r_02_perkuliahan_praktikum/'),
+            'text' => $msg,
+            'url'  => url('/dosen/r_02_perkuliahan_praktikum/'),
         ]);
     }
 }

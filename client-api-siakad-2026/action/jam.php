@@ -2,7 +2,7 @@
 
 $parameter = array(
 	'action'=>'jam',
-	'thsms'=>20221,
+	'thsms'=>'20262',
 );
 
 $hashed_string = aes_encrypt(

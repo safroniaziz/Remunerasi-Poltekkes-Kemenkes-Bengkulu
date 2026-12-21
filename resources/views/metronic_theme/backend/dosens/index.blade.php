@@ -9,7 +9,7 @@
 @endsection
 
 @push('styles')
-    @include('backend/prodis._loader')
+    @include('metronic_theme/backend/partials/_loader')
 @endpush
 
 @include('layouts.metronic.partials.datatables-assets')
@@ -103,22 +103,24 @@
                                     </td>
                                     <td class="text-center">
                                         @if ($dosen->is_active == 1)
-                                            <button type="button" class="btn btn-sm btn-light-warning btn-action"
+                                            <button type="button" class="btn btn-sm btn-light-success btn-action"
                                                 data-url="{{ route_metronic('metronic.dosen.set_nonactive', [$dosen->nip]) }}"
                                                 data-method="PATCH"
                                                 data-title="Nonaktifkan Dosen?"
                                                 data-text="Dosen ini akan ditandai tidak aktif."
-                                                data-confirm="Ya, nonaktifkan!">
-                                                <i class="ki-duotone ki-toggle-off-circle fs-5"><span class="path1"></span><span class="path2"></span></i>Nonaktifkan
+                                                data-confirm="Ya, nonaktifkan!"
+                                                title="Klik untuk nonaktifkan">
+                                                <i class="ki-duotone ki-toggle-on-circle fs-5"><span class="path1"></span><span class="path2"></span></i>Aktif
                                             </button>
                                         @else
-                                            <button type="button" class="btn btn-sm btn-light-success btn-action"
+                                            <button type="button" class="btn btn-sm btn-light-warning btn-action"
                                                 data-url="{{ route_metronic('metronic.dosen.set_active', [$dosen->nip]) }}"
                                                 data-method="PATCH"
                                                 data-title="Aktifkan Dosen?"
                                                 data-text="Dosen ini akan ditandai aktif kembali."
-                                                data-confirm="Ya, aktifkan!">
-                                                <i class="ki-duotone ki-toggle-on-circle fs-5"><span class="path1"></span><span class="path2"></span></i>Aktifkan
+                                                data-confirm="Ya, aktifkan!"
+                                                title="Klik untuk aktifkan">
+                                                <i class="ki-duotone ki-toggle-off-circle fs-5"><span class="path1"></span><span class="path2"></span></i>Nonaktif
                                             </button>
                                         @endif
                                     </td>
